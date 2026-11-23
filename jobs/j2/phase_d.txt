@@ -1,18 +1,19 @@
-# J2 phase D: Part 1 heads (steps 1.4, 1.8, 1.10-1.13) and step 1.14 TerraMind-tiny + UPerNet (longest first)
-python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task biomassters --subset S1+S2
-python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task mados --subset S2
-python scripts/train_heads.py --task biomassters --subsets S1 --methods rawcat_conv --no-post
-python scripts/train_heads.py --task biomassters --subsets S2 --methods rawcat_conv --no-post
-python scripts/train_heads.py --task biomassters --subsets S1+S2 --methods rawcat_conv --no-post
+# J2 phase D, ordered by importance (plan's cut order) so a timeout only loses the least important runs:
+# Part 1 heads (1.4, 1.8, 1.10-1.13) > BioMassters conv heads (1.12) > TerraMind-tiny UPerNet references (1.14).
 python scripts/train_heads.py --task biomassters --subsets S1 --exclude rawcat_conv
 python scripts/train_heads.py --task biomassters --subsets S2 --exclude rawcat_conv
 python scripts/train_heads.py --task biomassters --subsets S1+S2 --exclude rawcat_conv
-python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task hlsburnscars --subset S2
 python scripts/train_heads.py --task mados
-python scripts/train_heads.py --task hlsburnscars
-python scripts/train_heads.py --task sen1floods11 --subsets S1
-python scripts/train_heads.py --task sen1floods11 --subsets S2
 python scripts/train_heads.py --task sen1floods11 --subsets S1+S2
+python scripts/train_heads.py --task sen1floods11 --subsets S2
+python scripts/train_heads.py --task sen1floods11 --subsets S1
+python scripts/train_heads.py --task hlsburnscars
+python scripts/train_heads.py --task ai4smallfarms
+python scripts/train_heads.py --task biomassters --subsets S1+S2 --methods rawcat_conv --no-post
+python scripts/train_heads.py --task biomassters --subsets S2 --methods rawcat_conv --no-post
+python scripts/train_heads.py --task biomassters --subsets S1 --methods rawcat_conv --no-post
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task mados --subset S2
 python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task sen1floods11 --subset S1+S2
 python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task ai4smallfarms --subset S2
-python scripts/train_heads.py --task ai4smallfarms
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task hlsburnscars --subset S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task biomassters --subset S1+S2
