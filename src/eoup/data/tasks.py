@@ -137,6 +137,8 @@ class TaskData:
                 s2 = None
         if spec.s1_modality is not None and "sar" in image:
             s1 = image["sar"][list(spec.s1_channels), 0].numpy().astype(np.float32)
+            if not np.any(s1):  # BioMassters: the month's S1 file is missing -> all zeros
+                s1 = None
         label = sample["target"]
         label = label.numpy() if isinstance(label, torch.Tensor) else np.asarray(label)
         label = label.astype(np.float32 if spec.kind == "regression" else np.int64)

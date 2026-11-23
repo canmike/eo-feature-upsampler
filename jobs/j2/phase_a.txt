@@ -1,0 +1,12 @@
+# J2 phase A: cache windows, inputs and TerraMind-tiny features (longest first)
+python scripts/cache_inputs.py --task biomassters --split train --num-workers 14
+python scripts/cache_inputs.py --task biomassters --split val --num-workers 14
+python scripts/cache_inputs.py --task mados --split val --num-workers 14
+python scripts/cache_inputs.py --task hlsburnscars --split train --num-workers 14
+python scripts/cache_inputs.py --task mados --split train --num-workers 14
+python scripts/cache_inputs.py --task sen1floods11 --split train --num-workers 14
+python scripts/cache_inputs.py --task sen1floods11 --split val --num-workers 14
+python scripts/cache_inputs.py --task hlsburnscars --split val --num-workers 14
+python scripts/cache_inputs.py --task ai4smallfarms --split train --num-workers 14
+python scripts/cache_inputs.py --task ai4smallfarms --split val --num-workers 14
+python scripts/step_1_5_1_6_feature_probes.py --n 500

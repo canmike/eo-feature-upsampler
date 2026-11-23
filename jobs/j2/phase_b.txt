@@ -1,0 +1,42 @@
+# J2 phase B: Upsample Anything kernel fits (primary segmentation tasks, D10) and AnyUp/NAF features
+python scripts/cache_upsampled.py --task biomassters --method anyup_paper --batch 16
+python scripts/cache_upsampled.py --task biomassters --method anyup_multi --batch 16
+python scripts/cache_upsampled.py --task biomassters --method naf --batch 16
+python scripts/cache_upsampled.py --task biomassters --method anyup_paper_ctrl --batch 16
+python scripts/cache_upsampled.py --task biomassters --method anyup_multi_ctrl --batch 16
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 0 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 1 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 2 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 3 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 4 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 5 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 6 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 7 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 8 --num-shards 10
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 9 --num-shards 10
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 0 --num-shards 5
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 1 --num-shards 5
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 2 --num-shards 5
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 3 --num-shards 5
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 4 --num-shards 5
+python scripts/cache_upsampled.py --task ai4smallfarms --method ua_fit --shard 0 --num-shards 1
+python scripts/cache_upsampled.py --task hlsburnscars --method anyup_paper --batch 16
+python scripts/cache_upsampled.py --task hlsburnscars --method anyup_multi --batch 16
+python scripts/cache_upsampled.py --task hlsburnscars --method naf --batch 16
+python scripts/cache_upsampled.py --task hlsburnscars --method anyup_paper_ctrl --batch 16
+python scripts/cache_upsampled.py --task hlsburnscars --method anyup_multi_ctrl --batch 16
+python scripts/cache_upsampled.py --task mados --method anyup_paper --batch 16
+python scripts/cache_upsampled.py --task mados --method anyup_multi --batch 16
+python scripts/cache_upsampled.py --task mados --method naf --batch 16
+python scripts/cache_upsampled.py --task mados --method anyup_paper_ctrl --batch 16
+python scripts/cache_upsampled.py --task mados --method anyup_multi_ctrl --batch 16
+python scripts/cache_upsampled.py --task sen1floods11 --method anyup_paper --batch 16
+python scripts/cache_upsampled.py --task sen1floods11 --method anyup_multi --batch 16
+python scripts/cache_upsampled.py --task sen1floods11 --method naf --batch 16
+python scripts/cache_upsampled.py --task sen1floods11 --method anyup_paper_ctrl --batch 16
+python scripts/cache_upsampled.py --task sen1floods11 --method anyup_multi_ctrl --batch 16
+python scripts/cache_upsampled.py --task ai4smallfarms --method anyup_paper --batch 16
+python scripts/cache_upsampled.py --task ai4smallfarms --method anyup_multi --batch 16
+python scripts/cache_upsampled.py --task ai4smallfarms --method naf --batch 16
+python scripts/cache_upsampled.py --task ai4smallfarms --method anyup_paper_ctrl --batch 16
+python scripts/cache_upsampled.py --task ai4smallfarms --method anyup_multi_ctrl --batch 16

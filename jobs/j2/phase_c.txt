@@ -1,0 +1,4 @@
+# J2 phase C: Upsample Anything features at the sampled training pixels
+python scripts/cache_upsampled.py --task mados --method ua
+python scripts/cache_upsampled.py --task sen1floods11 --method ua
+python scripts/cache_upsampled.py --task ai4smallfarms --method ua

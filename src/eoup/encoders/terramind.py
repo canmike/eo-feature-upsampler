@@ -29,6 +29,18 @@ _STAT_KEY = {"S2L2A": "untok_sen2l2a@224", "S2L1C": "untok_sen2l1c@224",
 EMBED_DIM = {"tiny": 192, "base": 768}
 
 
+def standardize(x: torch.Tensor, modality: str, band_names: tuple[str, ...]) -> torch.Tensor:
+    """(B, C, H, W) physical units -> (B, C_tm, H, W) in TerraMind's band order, standardized
+    with its pretraining statistics; bands the input lacks stay 0."""
+    mean = torch.tensor(v1_pretraining_mean[_STAT_KEY[modality]], device=x.device, dtype=x.dtype)
+    std = torch.tensor(v1_pretraining_std[_STAT_KEY[modality]], device=x.device, dtype=x.dtype)
+    out = x.new_zeros(x.shape[0], len(TM_BANDS[modality]), *x.shape[-2:])
+    for i, band in enumerate(band_names):
+        j = TM_BANDS[modality].index(band)
+        out[:, j] = (x[:, i] - mean[j]) / std[j]
+    return out
+
+
 class TerraMindEncoder(nn.Module):
     """Frozen TerraMind returning patch feature maps (B, D, H/16, W/16)."""
 
@@ -39,24 +51,12 @@ class TerraMindEncoder(nn.Module):
         self.model = BACKBONE_REGISTRY.build(f"terramind_v1_{size}", pretrained=True,
                                              modalities=list(modalities), merge_method="mean")
         self.model.eval().requires_grad_(False)
-        for mod in modalities:
-            self.register_buffer(f"mean_{mod}", torch.tensor(v1_pretraining_mean[_STAT_KEY[mod]]).view(-1, 1, 1))
-            self.register_buffer(f"std_{mod}", torch.tensor(v1_pretraining_std[_STAT_KEY[mod]]).view(-1, 1, 1))
-
-    def standardize(self, x: torch.Tensor, modality: str, band_names: tuple[str, ...]) -> torch.Tensor:
-        """(B, C, H, W) physical units -> (B, C_tm, H, W) standardized, missing bands = 0."""
-        mean, std = getattr(self, f"mean_{modality}"), getattr(self, f"std_{modality}")
-        out = x.new_zeros(x.shape[0], len(TM_BANDS[modality]), *x.shape[-2:])
-        for i, band in enumerate(band_names):
-            j = TM_BANDS[modality].index(band)
-            out[:, j] = (x[:, i] - mean[j]) / std[j]
-        return out
 
     @torch.no_grad()
     def forward(self, inputs: dict[str, tuple[torch.Tensor, tuple[str, ...]]],
                 layers: tuple[int, ...] = (-1,)) -> list[torch.Tensor]:
         """``inputs``: modality -> (tensor in physical units, band names). Returns one map per layer."""
-        d = {mod: self.standardize(x, mod, bands) for mod, (x, bands) in inputs.items()}
+        d = {mod: standardize(x.float(), mod, bands) for mod, (x, bands) in inputs.items()}
         b, _, h, w = next(iter(d.values())).shape
         tokens = self.model(d)
         return [tokens[i].transpose(1, 2).reshape(b, self.embed_dim, h // PATCH, w // PATCH) for i in layers]
