@@ -5,7 +5,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --gres=gpu:4
-#SBATCH --cpus-per-task=128
+#SBATCH --cpus-per-task=64            # max: 64 physical cores (128 threads)
 #SBATCH --time=01:15:00
 #SBATCH --output=logs/%x_%j.out
 #
