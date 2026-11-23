@@ -1,0 +1,78 @@
+[project]
+name = "eoup"
+version = "0.1.0"
+description = "Modality-aware feature upsampling for frozen Earth-observation encoders"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Core DL stack. torch 2.7.0 + natten 0.20.1 is NAF's tested pair.
+    "torch==2.7.0",
+    "torchvision==0.22.0",
+    "natten==0.20.1+torch270cu128",
+    "terratorch==1.2.14",
+    "timm>=1.0.15",
+    "einops",
+    # Upsamplers and benchmark (editable clones in third_party/, see [tool.uv.sources])
+    "anyup",
+    "pangaea",
+    # PANGAEA runtime imports
+    "hydra-core",
+    "omegaconf",
+    "rasterio",
+    "geopandas",
+    "shapely",
+    "rioxarray",
+    "xarray",
+    "tifffile",
+    "opencv-python-headless",
+    "albumentations",
+    "gdown",
+    "pyDataverse",
+    "google-cloud-storage",
+    "wandb",
+    "tensorboard",
+    "ptflops",
+    "yacs",
+    # Data, analysis, I/O
+    "numpy>=2.2",
+    "scipy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "matplotlib",
+    "webdataset",
+    "zarr==2.18.0",  # TerraMesh shards need zarr 2.18 + numcodecs 0.15.1
+    "numcodecs==0.15.1",
+    "braceexpand",
+    "huggingface_hub",
+    "boto3",
+    "tqdm",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["pytest", "ipykernel"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.uv]
+find-links = ["https://whl.natten.org"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+anyup = { path = "third_party/anyup", editable = true }
+pangaea = { path = "third_party/pangaea-bench", editable = true }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
