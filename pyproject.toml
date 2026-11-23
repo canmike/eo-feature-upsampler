@@ -48,6 +48,7 @@ dependencies = [
     "tqdm",
     "pyyaml",
     "imagecodecs>=2026.11.11",
+    "tabulate>=0.10.0",
 ]
 
 [dependency-groups]

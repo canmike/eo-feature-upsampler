@@ -1,0 +1,10 @@
+task,split,georeferenced_chips
+ai4smallfarms,test,10
+ai4smallfarms,train,42
+ai4smallfarms,val,8
+hlsburnscars,test,264
+hlsburnscars,train,486
+hlsburnscars,val,54
+sen1floods11,test,90
+sen1floods11,train,252
+sen1floods11,val,89
