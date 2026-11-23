@@ -100,5 +100,5 @@ class RunRecord:
 
 def load_metrics(step: str | None = None) -> pd.DataFrame:
     files = sorted((RESULTS_ROOT / "metrics").glob("*.csv"))
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True) if files else pd.DataFrame(columns=METRIC_COLUMNS)
+    df = pd.concat([pd.read_csv(f, dtype={"step": str}) for f in files], ignore_index=True) if files else pd.DataFrame(columns=METRIC_COLUMNS)
     return df if step is None else df[df["step"] == step]

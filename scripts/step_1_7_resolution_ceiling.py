@@ -64,25 +64,30 @@ def run_task(task: str) -> dict[str, float]:
     return metrics
 
 
+def summarize() -> pd.DataFrame:
+    """Summary over every task scored so far (rebuilt from the saved metrics)."""
+    from eoup.eval.records import load_metrics
+    m = load_metrics(step="1.7").pivot_table(index="task", columns="metric", values="value")
+    rows = []
+    for task, r in m.iterrows():
+        if TASKS[task].kind == "segmentation":
+            rows.append({"task": task, "mIoU_ceiling": r["mIoU"], "mIoU_gap": 100 - r["mIoU"],
+                         "main_IoU_ceiling": r.get("IoU_main"), "boundary_F1_1px": r["boundary_F1_1px"],
+                         "boundary_F1_2px": r["boundary_F1_2px"]})
+        else:
+            rows.append({"task": task, "RMSE_ceiling": r["RMSE"], "MAE_ceiling": r["MAE"]})
+    out = pd.DataFrame(rows)
+    out.to_csv(RESULTS_ROOT / "step_1_7_summary.csv", index=False)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tasks", nargs="+", default=list(TASKS))
     args = parser.parse_args()
-    rows = []
     for task in args.tasks:
-        m = run_task(task)
-        spec = TASKS[task]
-        if spec.kind == "segmentation":
-            row = {"task": task, "mIoU_ceiling": m["mIoU"], "mIoU_gap": 100 - m["mIoU"],
-                   "main_IoU_ceiling": m.get("IoU_main"), "boundary_F1_1px": m["boundary_F1_1px"],
-                   "boundary_F1_2px": m["boundary_F1_2px"]}
-        else:
-            row = {"task": task, "RMSE_ceiling": m["RMSE"], "MAE_ceiling": m["MAE"]}
-        rows.append(row)
-        print(row, flush=True)
-    out = pd.DataFrame(rows)
-    out.to_csv(RESULTS_ROOT / "step_1_7_summary.csv", index=False)
-    print(out.to_string(index=False))
+        print(task, run_task(task), flush=True)
+    print(summarize().to_string(index=False))
 
 
 if __name__ == "__main__":
