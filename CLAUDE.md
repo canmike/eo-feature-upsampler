@@ -179,3 +179,16 @@ data/ weights/ cache/ checkpoints/ logs/ third_party/   gitignored, see Storage
 
 Append non-obvious lessons here as they come up: things that cost time, or that silently
 corrupt results.
+
+- **Smoke-test with the exact production settings** (precision, workers, subset), only on less
+  data. J1 failed in 2 min because the smoke tests ran PANGAEA in fp32: PANGAEA spells bf16
+  as `bfp16`, and its mixed-precision path was broken on torch 2.7 (fixed in
+  `patches/pangaea_gradscaler.patch`).
+- **The login node GPU (Quadro RTX 8000, Turing) has no native bf16.** Use fp16/fp32 there;
+  timings do not transfer to H100.
+- **PANGAEA quirks we patch or override:** it scores the test split after training
+  (`patches/pangaea_final_eval_on_val.patch`); AI4SmallFarms images and masks were misaligned
+  (D17); AI4SmallFarms `num_classes: 1` with cross-entropy has zero loss (D19); BioMassters
+  missing months come back as all-zero arrays (D16).
+- **`torch.linalg.solve` on ~10^5+ tiny batched systems corrupted GPU memory** (NaNs appeared
+  in its *inputs*). Use closed-form inverses for 2x2/3x3 (`eoup.baselines.filters`).

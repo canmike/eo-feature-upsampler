@@ -85,7 +85,7 @@ def main() -> None:
     p.add_argument("--subset", default="S2")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--epochs", type=int, default=80)
-    p.add_argument("--precision", default="bf16")
+    p.add_argument("--precision", default="bfp16", choices=["fp32", "fp16", "bfp16"])  # PANGAEA spelling
     p.add_argument("--num-workers", type=int, default=8)
     p.add_argument("--extra", nargs="*", default=[], help="raw Hydra overrides (smoke tests)")
     args = p.parse_args()

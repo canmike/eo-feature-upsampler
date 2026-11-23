@@ -1,0 +1,16 @@
+diff --git a/pangaea/engine/trainer.py b/pangaea/engine/trainer.py
+index bee930b..0fe2320 100644
+--- a/pangaea/engine/trainer.py
++++ b/pangaea/engine/trainer.py
+@@ -86,8 +86,9 @@ class Trainer:
+         ], f"Invalid precision {precision}, use 'fp32', 'fp16' or 'bfp16'."
+         self.enable_mixed_precision = precision != "fp32"
+         self.precision = torch.float16 if (precision == "fp16") else torch.bfloat16
+-        # self.scaler = torch.GradScaler("cuda", enabled=self.enable_mixed_precision)
+-        self.scaler = torch.cuda.amp.GradScaler("cuda", enabled=self.enable_mixed_precision)
++        # eoup patch: torch.cuda.amp.GradScaler's first argument is init_scale, so passing "cuda"
++        # broke every mixed-precision run on current torch.
++        self.scaler = torch.amp.GradScaler("cuda", enabled=self.enable_mixed_precision)
+ 
+         self.start_epoch = 0
+ 
