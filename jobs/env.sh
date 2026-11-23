@@ -21,4 +21,9 @@ if [[ -n "${SLURM_JOB_ID:-}" ]]; then
   export TRANSFORMERS_OFFLINE=1
 fi
 
+# Login node: be a good citizen with CPU threads (jobs set their own).
+if [[ -z "${SLURM_JOB_ID:-}" ]]; then
+  export OMP_NUM_THREADS=16 MKL_NUM_THREADS=16
+fi
+
 cd "$PROJECT_ROOT" || return 1

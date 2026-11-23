@@ -1,0 +1,11 @@
+# J1: step 1.1 reproduction (TerraMind-B + UPerNet, D4) and step 1.14 UNet-from-scratch references (D5).
+# Longest first. Each line runs on one GPU.
+python scripts/run_pangaea.py --num-workers 30 --step 1.1 --task mados --encoder terramind_base --decoder upernet --subset S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.14 --task biomassters --encoder unet --decoder unet --subset S1+S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.1 --task hlsburnscars --encoder terramind_base --decoder upernet --subset S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.14 --task mados --encoder unet --decoder unet --subset S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.1 --task sen1floods11 --encoder terramind_base --decoder upernet --subset S1+S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.14 --task hlsburnscars --encoder unet --decoder unet --subset S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.14 --task sen1floods11 --encoder unet --decoder unet --subset S1+S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.1 --task ai4smallfarms --encoder terramind_base --decoder upernet --subset S2
+python scripts/run_pangaea.py --num-workers 30 --step 1.14 --task ai4smallfarms --encoder unet --decoder unet --subset S2

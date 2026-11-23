@@ -1,0 +1,10 @@
+# Frozen TerraMind v1 base through our adapter (eoup.encoders.terramind, decision D6).
+# Set the task and modality subset on the command line: encoder.task=... encoder.subset=...
+_target_: eoup.eval.pangaea_terramind.TerraMindPangaea
+size: base
+task: ???
+subset: S2
+input_size: 224
+output_layers: [3, 5, 7, 11]
+# Read by PANGAEA's preprocessing (must match TerraMindPangaea.input_bands, set per task in jobs).
+input_bands: ???

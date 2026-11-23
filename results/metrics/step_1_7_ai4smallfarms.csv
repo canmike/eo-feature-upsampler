@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,mIoU,43.44668130158762
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,accuracy,73.43768050844103
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,IoU_0,72.15987678337896
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,precision_0,74.29099204885928
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,recall_0,96.17664501545265
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,F1_0,83.82891313772778
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,IoU_1,14.733485819796268
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,precision_1,62.644444934503596
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,recall_1,16.1526115949899
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,F1_1,25.682974267751458
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,IoU_main,14.733485819796268
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,boundary_F1_1px,6.797621796353641
+step_1_7_ai4smallfarms,1.7,patch_label_bilinear,none,ai4smallfarms,val,labels,,boundary_F1_2px,10.325277055907168

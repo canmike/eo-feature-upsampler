@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,mIoU,96.29079451850873
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,accuracy,99.3055561442968
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,IoU_0,99.23053330277229
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,precision_0,99.55913592463371
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,recall_0,99.66848556803976
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,F1_0,99.61378073708292
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,IoU_1,93.35105573424516
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,precision_1,97.03541568375704
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,recall_1,96.09160892136984
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,F1_1,96.56120612297376
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,IoU_main,93.35105573424516
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,boundary_F1_1px,60.145910539098956
+step_1_7_hlsburnscars,1.7,patch_label_bilinear,none,hlsburnscars,val,labels,,boundary_F1_2px,77.38488294393144

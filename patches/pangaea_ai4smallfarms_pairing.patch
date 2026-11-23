@@ -1,0 +1,20 @@
+diff --git a/pangaea/datasets/ai4smallfarms.py b/pangaea/datasets/ai4smallfarms.py
+index bfc38ed..0697b14 100644
+--- a/pangaea/datasets/ai4smallfarms.py
++++ b/pangaea/datasets/ai4smallfarms.py
+@@ -98,8 +98,13 @@ class AI4SmallFarms(RawGeoFMDataset):
+         self.split = split
+         self.image_dir = self.root_path.joinpath(f"sentinel-2-asia/{split}/images")
+         self.mask_dir = self.root_path.joinpath(f"sentinel-2-asia/{split}/masks")
+-        self.image_list = sorted(glob(str(self.image_dir.joinpath("*.tif"))))
+-        self.mask_list = sorted(glob(str(self.mask_dir.joinpath("*.tif"))))
++        # Pair images and masks by file name: the source ships no mask for some scenes
++        # (5_cambodia, 9_cambodia), which misaligned the two sorted lists.
++        masks = {pathlib.Path(p).name for p in glob(str(self.mask_dir.joinpath("*.tif")))}
++        self.image_list = sorted(
++            p for p in glob(str(self.image_dir.joinpath("*.tif"))) if pathlib.Path(p).name in masks
++        )
++        self.mask_list = [str(self.mask_dir.joinpath(pathlib.Path(p).name)) for p in self.image_list]
+ 
+     def __len__(self):
+         return len(self.image_list)

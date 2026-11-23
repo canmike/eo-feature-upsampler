@@ -1,0 +1,19 @@
+diff --git a/pangaea/run.py b/pangaea/run.py
+index e3409ca..4b4d024 100644
+--- a/pangaea/run.py
++++ b/pangaea/run.py
+@@ -272,7 +272,13 @@ def main(cfg: DictConfig) -> None:
+     )
+ 
+     # get datasets
+-    raw_test_dataset: RawGeoFMDataset = instantiate(cfg.dataset, split="test")
++    # eoup patch: the final evaluation runs on the validation split unless the test split is
++    # explicitly unlocked (research plan: no test scoring before gates G2/G3).
++    final_split = cfg.get("final_eval_split", "val")
++    if final_split == "test" and not cfg.get("allow_test", False):
++        raise PermissionError("Test split is locked: pass +allow_test=true (only at G2/G3).")
++    logger.info(f"Final evaluation on split: {final_split}")
++    raw_test_dataset: RawGeoFMDataset = instantiate(cfg.dataset, split=final_split)
+     test_dataset = GeoFMDataset(raw_test_dataset, test_preprocessor)
+ 
+     test_loader = DataLoader(

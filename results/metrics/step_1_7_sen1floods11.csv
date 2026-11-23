@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,mIoU,87.77735124032525
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,accuracy,97.45441734243751
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,IoU_0,97.19596833503851
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,precision_0,97.99157966092865
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,recall_0,99.17157885642894
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,F1_0,98.57804817784238
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,IoU_1,78.35873414561196
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,precision_1,92.59520514176077
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,recall_1,83.59719432160725
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,F1_1,87.8664389730866
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,IoU_main,78.35873414561196
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,boundary_F1_1px,27.81673471419917
+step_1_7_sen1floods11,1.7,patch_label_bilinear,none,sen1floods11,val,labels,,boundary_F1_2px,38.02331050082828

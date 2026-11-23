@@ -47,6 +47,7 @@ dependencies = [
     "boto3",
     "tqdm",
     "pyyaml",
+    "imagecodecs>=2026.11.11",
 ]
 
 [dependency-groups]
