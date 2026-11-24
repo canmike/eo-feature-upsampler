@@ -21,6 +21,7 @@ from eoup.data.tasks import TASKS, TaskSpec
 from eoup.data.windows import WINDOW, WindowMerger
 from eoup.encoders.terramind import TM_BANDS, standardize
 from eoup.eval.metrics import RegScorer, SegScorer
+from eoup.upsamplers.model import load_upsampler, pack_guidance
 from eoup.upsamplers.released import AnyUpUpsampler, NAFUpsampler, UpsampleAnything, bilinear
 
 DEVICE = "cuda"
@@ -158,6 +159,21 @@ class ValSet:
         return torch.from_numpy(out).to(DEVICE)
 
 
+def ours_guidance(variant: str, spec: TaskSpec, subset: str, arrays, rows: np.ndarray) -> torch.Tensor:
+    """Guidance for our upsampler from cached windows: V1 packs the subset's S2/S1 bands
+    (physical units, the dataset's own band names); V3 uses the step 1.9 RGB image."""
+    if variant == "V3":
+        return imagenet_normalize(torch.from_numpy(np.asarray(arrays["rgb"][rows])).to(DEVICE))
+    s2 = torch.from_numpy(np.asarray(arrays["s2"][rows]).astype(np.float32)).to(DEVICE) if "S2" in subset else None
+    s1 = torch.from_numpy(np.asarray(arrays["s1"][rows]).astype(np.float32)).to(DEVICE) if "S1" in subset else None
+    return pack_guidance(s2, spec.s2_modality, spec.s2_bands, s1)
+
+
+def ours_subsets(variant: str, spec: TaskSpec) -> list[str]:
+    """V3 needs S2 (RGB guidance); V1 works on every subset."""
+    return [s for s in spec.subsets if variant == "V1" or "S2" in s]
+
+
 Predictor = Callable[[np.ndarray], torch.Tensor]  # window rows -> (S, B, K, H, W) per-seed maps
 
 
@@ -204,12 +220,18 @@ class FeatureSource:
         elif base == "ua":
             self.ua = UpsampleAnything()
             self.params = val.ua_params()
+        elif base.startswith("ours_"):
+            self.model = load_upsampler(base.removeprefix("ours_")).to(DEVICE)
 
     def __call__(self, rows: np.ndarray) -> torch.Tensor:
         feats = torch.from_numpy(self.val.feats[self.subset][rows].astype(np.float32)).to(DEVICE)
         if self.method in ("bilinear", "bilinear_full", "rawcat_linear", "rawcat_conv"):
             return bilinear(feats, (WINDOW, WINDOW))
         g = self.val.arrays["ctrl_index"][rows] if self.method.endswith("_ctrl") else rows
+        if self.method.startswith("ours_"):
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                g_ = ours_guidance(self.model.variant, self.val.spec, self.subset, self.val.arrays, g)
+                return self.model(g_, feats, (WINDOW, WINDOW)).float()
         rgb = torch.from_numpy(self.val.arrays["rgb"][g]).to(DEVICE)
         if self.model is not None:
             return self.model(imagenet_normalize(rgb), feats)

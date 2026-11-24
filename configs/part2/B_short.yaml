@@ -1,0 +1,17 @@
+# Part 2 run B_short (docs/PART2_PLAN.md). Optimizer and batch from AnyUp's released training config.
+run_id: B_short
+step: "2.4"
+objective: B          # A: crop reconstruction, B: shifted windows
+variant: V1            # V1: S1 + S2 input layers, V3: S2 RGB only
+init: random    # random | anyup_multi (run C)
+steps: 6000           # step 2.4 short run
+batch_size: 4
+lr: 2.0e-4
+weight_decay: 1.0e-5
+seed: 0
+num_workers: 14
+band_p_all: 0.5        # probability of all 12 S2 bands; otherwise an evaluation dataset's band set (D34)
+log_every: 100
+val_every: 1000
+ckpt_every: 20000
+time_limit_min: 200

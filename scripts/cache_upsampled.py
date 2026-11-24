@@ -6,6 +6,8 @@
   --method ua_fit --shard k --num-shards n        Upsample Anything kernels for train+val
                                                   windows, one file per shard
   --method ua                                     train split: UA features at sampled pixels
+  --method ours_<run_id>                          our trained upsampler (Part 2), every subset
+                                                  it supports (V3: subsets with S2)
 
     python scripts/cache_upsampled.py --task mados --method anyup_paper
 """
@@ -21,6 +23,8 @@ import torch
 from eoup.data.cache import WindowCache, subset_key
 from eoup.data.rgb import imagenet_normalize
 from eoup.data.tasks import TASKS
+from eoup.eval.part1 import ours_guidance, ours_subsets, subset_rows
+from eoup.upsamplers.model import load_upsampler
 from eoup.upsamplers.released import AnyUpUpsampler, NAFUpsampler, UpsampleAnything
 
 GUIDED_SUBSETS = ("S2", "S1+S2")  # released upsamplers need S2 RGB guidance
@@ -69,6 +73,27 @@ def run_guided(task: str, method: str, batch: int) -> None:
         print(f"{task} {method} {subset}: {len(rows)} windows", flush=True)
 
 
+@torch.no_grad()
+def run_ours(task: str, method: str, batch: int) -> None:
+    spec = TASKS[task]
+    cache = WindowCache(task, "train")
+    df, pix = cache.windows, cache.load("pix_idx")
+    model = load_upsampler(method.removeprefix("ours_")).cuda()
+    arrays = {k: cache.load(k) for k in ("s2", "s1", "rgb") if cache.exists(k)}
+    for subset in ours_subsets(model.variant, spec):
+        rows = subset_rows(df, subset)
+        feats = cache.load(f"feats_{subset_key(subset)}")
+        out = cache.create(f"up_{method}_{subset_key(subset)}", (len(df), pix.shape[1], feats.shape[1]), np.float16)
+        for i in range(0, len(rows), batch):
+            r = rows[i:i + batch]
+            f = torch.from_numpy(feats[r].astype(np.float32)).cuda()
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                up = model(ours_guidance(model.variant, spec, subset, arrays, r), f, (224, 224)).float()
+            out[r] = gather_pixels(up, torch.from_numpy(np.asarray(pix[r])).cuda()).cpu().numpy().astype(np.float16)
+        out.flush()
+        print(f"{task} {method} {subset}: {len(rows)} windows", flush=True)
+
+
 def run_ua_fit(task: str, shard: int, num_shards: int) -> None:
     ua = UpsampleAnything()
     for split in ("train", "val"):
@@ -92,6 +117,8 @@ def main() -> None:
     t0 = time.time()
     if args.method == "ua_fit":
         run_ua_fit(args.task, args.shard, args.num_shards)
+    elif args.method.startswith("ours_"):
+        run_ours(args.task, args.method, args.batch)
     else:
         run_guided(args.task, args.method, args.batch)
     print(f"done in {time.time() - t0:.0f}s", flush=True)

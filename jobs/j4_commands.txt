@@ -1,0 +1,6 @@
+# J4 (Part 2 smoke, steps 2.3 and 2.4). GPU 0: short run + linear heads on the two primary tasks with the
+# largest step 1.7 distance; GPUs 1-2: overfit tests on 64 tiles; GPU 3: throughput of runs C and V3.
+python scripts/train_upsampler.py configs/part2/B_short.yaml --time-limit-min 18 && python scripts/cache_upsampled.py --task sen1floods11 --method ours_B_short && python scripts/cache_upsampled.py --task mados --method ours_B_short && python scripts/train_heads.py --task sen1floods11 --methods ours_B_short --no-post --step 2.4 && python scripts/train_heads.py --task mados --methods ours_B_short --no-post --step 2.4
+python scripts/train_upsampler.py configs/part2/A.yaml --limit 64 --steps 100000 --time-limit-min 15 --run-id A_overfit64 --step 2.3
+python scripts/train_upsampler.py configs/part2/B.yaml --limit 64 --steps 100000 --time-limit-min 15 --run-id B_overfit64 --step 2.3
+python scripts/train_upsampler.py configs/part2/C.yaml --steps 600 --run-id C_throughput --step 2.3 && python scripts/train_upsampler.py configs/part2/V3.yaml --steps 600 --run-id V3_throughput --step 2.3

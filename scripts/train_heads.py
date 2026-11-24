@@ -48,6 +48,14 @@ def available_methods(ts: TrainSet) -> list[str]:
     return methods + [m for m in CACHED if ts.cache.exists(f"up_{m}_{subset_key(ts.subset)}")]
 
 
+def method_step(method: str, default: str | None) -> str:
+    """Plan step of a method; our Part 2 runs take the step given on the command line."""
+    if method in METHOD_STEP:
+        return METHOD_STEP[method]
+    assert default is not None, f"--step is required for {method}"
+    return default
+
+
 def primary_metric(spec) -> tuple[str, int]:
     """Metric used to pick filter settings, and its sign (+1 higher is better)."""
     return ("mIoU", 1) if spec.kind == "segmentation" else ("RMSE", -1)
@@ -209,6 +217,7 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=80)
     p.add_argument("--no-post", action="store_true", help="skip steps 1.8 and 1.11")
     p.add_argument("--post-only", action="store_true", help="only steps 1.8 and 1.11, from the saved bilinear heads")
+    p.add_argument("--step", help="plan step recorded for methods outside Part 1 (our runs, e.g. 2.4)")
     args = p.parse_args()
     spec = TASKS[args.task]
     cfg = HeadConfig(epochs=args.epochs)
@@ -222,7 +231,7 @@ def main() -> None:
         for method in methods:
             t0 = time.time()
             heads, chip_ids, counts = train_and_evaluate(method, ts, val, scorer, args.seeds, cfg)
-            value = write_runs(args.task, subset, method, METHOD_STEP[method], args.seeds, chip_ids, counts, scorer,
+            value = write_runs(args.task, subset, method, method_step(method, args.step), args.seeds, chip_ids, counts, scorer,
                                {"head": type(heads).__name__, "epochs": cfg.epochs, "train_windows": len(ts.rows),
                                 "val_chips": len(chip_ids), "sampled_pixels": ts.pix.shape[1]})
             if isinstance(heads, LinearHeads):
