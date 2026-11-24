@@ -192,5 +192,7 @@ corrupt results.
   (`patches/pangaea_final_eval_on_val.patch`); AI4SmallFarms images and masks were misaligned
   (D17); AI4SmallFarms `num_classes: 1` with cross-entropy has zero loss (D19); BioMassters
   missing months come back as all-zero arrays (D16).
+- **TerraMesh `train_metadata.parquet` has wrong `S1_time` for SSL4EO-S12 seasons 1–3** (D32). Read
+  timestamps from the zarr files.
 - **`torch.linalg.solve` on ~10^5+ tiny batched systems corrupted GPU memory** (NaNs appeared
   in its *inputs*). Use closed-form inverses for 2x2/3x3 (`eoup.baselines.filters`).
