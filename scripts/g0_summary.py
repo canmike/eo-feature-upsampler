@@ -2,7 +2,8 @@
 
 Writes results/g0/*.csv and results/g0/summary.md:
   scores.csv     per task, subset and method: seed mean and std of the main metrics
-  gains.csv      paired bootstrap (chips, 1,000 resamples, 3 seeds) of every method vs bilinear
+  gains.csv      paired bootstrap (chips, 1,000 resamples, 3 seeds) of every method vs bilinear:
+                 mIoU (RMSE), main-class IoU and boundary F1 at 1 and 2 px (D29)
   controls.csv   E0 vs its random-guidance control
   best_baseline.csv  G0 item 6: best of E0, NAF, Upsample Anything, filters, raw-band concat
 
@@ -26,6 +27,9 @@ OUT = RESULTS_ROOT / "g0"
 HEAD_METHODS = ["bilinear", "bilinear_full", "anyup_paper", "anyup_multi", "anyup_paper_ctrl", "anyup_multi_ctrl",
                 "naf", "ua", "guided_filter", "jbu", "rawcat_linear", "rawcat_conv", "reachability_anyup"]
 BASELINES_G0 = ["anyup_paper", "anyup_multi", "naf", "ua", "guided_filter", "jbu", "rawcat_linear"]
+BOUNDARY = ["boundary_F1_1px", "boundary_F1_2px"]
+# Boundary F1 is not reported where the validation labels have almost no class boundaries (D29).
+NO_BOUNDARY = {"mados"}
 RUN_RE = re.compile(r"step_(?P<step>[\d_]+?)_(?P<method>[a-z_]+?)_(?P<task>[a-z0-9]+)_(?P<subset>S1S2|S1|S2)_s(?P<seed>\d+)$")
 
 
@@ -69,7 +73,10 @@ def main() -> None:
             if cur[0] != base[0]:
                 print(f"skip {task} {subset} {method}: chips differ from bilinear")
                 continue
-            for name in [metric] + (["IoU_main"] if TASKS[task].main_class is not None else []):
+            names = [metric] + (["IoU_main"] if TASKS[task].main_class is not None else [])
+            if TASKS[task].kind == "segmentation" and task not in NO_BOUNDARY:
+                names += BOUNDARY
+            for name in names:
                 g = paired_bootstrap(cur[1], base[1], scorer.metrics, name)
                 better = g.significant_positive if sign > 0 or name != metric else g.significant_negative
                 gains.append({"task": task, "subset": subset, "method": method, "metric": name,
@@ -90,13 +97,23 @@ def main() -> None:
     for (task, subset), g in main_scores[main_scores.method.isin(BASELINES_G0)].groupby(["task", "modality_subset"]):
         _, metric, sign = scorer_for(task)
         row = g.loc[(sign * g["mean"]).idxmax()]
-        best.append({"task": task, "subset": subset, "metric": metric, "best_method": row.method, "score": row["mean"]})
+        entry = {"task": task, "subset": subset, "metric": metric, "best_method": row.method, "score": row["mean"]}
+        if TASKS[task].kind == "segmentation" and task not in NO_BOUNDARY:
+            bnd = scores[(scores.task == task) & (scores.modality_subset == subset)
+                         & scores.method.isin(BASELINES_G0) & (scores.metric == "boundary_F1_1px")].set_index("method")["mean"]
+            entry |= {"boundary_F1_1px": bnd.get(row.method), "best_boundary_method": bnd.idxmax(),
+                      "best_boundary_F1_1px": bnd.max()}
+        best.append(entry)
     pd.DataFrame(best).to_csv(OUT / "best_baseline.csv", index=False)
 
     with open(OUT / "summary.md", "w") as f:
         f.write("# G0 tables (validation)\n\n")
         piv = main_scores.pivot_table(index=["task", "modality_subset"], columns="method", values="mean").round(2)
         f.write("## Main metric (mIoU, or RMSE for BioMassters), seed mean\n\n" + piv.to_markdown() + "\n\n")
+        bnd = scores[(scores.metric == "boundary_F1_1px") & ~scores.task.isin(NO_BOUNDARY)]
+        f.write("## Boundary F1 at 1 px, seed mean (MADOS not reported, D29)\n\n"
+                + bnd.pivot_table(index=["task", "modality_subset"], columns="method", values="mean").round(2).to_markdown()
+                + "\n\n")
         if len(gains):
             f.write("## Gain over bilinear, 95% bootstrap interval\n\n")
             f.write(gains.round(2).to_markdown(index=False) + "\n\n")

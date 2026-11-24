@@ -33,6 +33,8 @@ After each step or batch of jobs, report:
 
 - what ran;
 - the key numbers, in a table, with 95% bootstrap intervals once three seeds exist;
+- for segmentation, boundary F1 (1 px; 2 px in the CSVs) alongside mIoU (D29; not for MADOS,
+  whose labels have almost no class boundaries);
 - the cost in GPU-hours and core-hours;
 - what the result means for the plan;
 - what comes next;
