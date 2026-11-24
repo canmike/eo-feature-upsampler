@@ -1,0 +1,10 @@
+# J3 follow-up after J2's timeout (D27, D28). The three BioMassters conv heads occupy GPUs 0-2;
+# GPU 3 re-runs the S1-only filters (bug fix, D27), then the remaining 1.14 UPerNet references.
+python scripts/train_heads.py --task biomassters --subsets S1+S2 --methods rawcat_conv --no-post --epochs 20
+python scripts/train_heads.py --task biomassters --subsets S2 --methods rawcat_conv --no-post --epochs 20
+python scripts/train_heads.py --task biomassters --subsets S1 --methods rawcat_conv --no-post --epochs 20
+python scripts/train_heads.py --task sen1floods11 --subsets S1 --post-only
+python scripts/train_heads.py --task biomassters --subsets S1 --post-only
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task sen1floods11 --subset S1+S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task hlsburnscars --subset S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task ai4smallfarms --subset S2

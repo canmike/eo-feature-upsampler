@@ -7,6 +7,7 @@ per-chip counts.
 
     python scripts/train_heads.py --task mados                    # all methods + 1.8 + 1.11
     python scripts/train_heads.py --task biomassters --subsets S1 --methods rawcat_conv --no-post
+    python scripts/train_heads.py --task sen1floods11 --subsets S1 --post-only   # 1.8 + 1.11 from saved heads
 """
 
 from __future__ import annotations
@@ -207,6 +208,7 @@ def main() -> None:
     p.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     p.add_argument("--epochs", type=int, default=80)
     p.add_argument("--no-post", action="store_true", help="skip steps 1.8 and 1.11")
+    p.add_argument("--post-only", action="store_true", help="only steps 1.8 and 1.11, from the saved bilinear heads")
     args = p.parse_args()
     spec = TASKS[args.task]
     cfg = HeadConfig(epochs=args.epochs)
@@ -215,8 +217,8 @@ def main() -> None:
     HEADS_DIR.mkdir(parents=True, exist_ok=True)
     name, _ = primary_metric(spec)
     for subset in args.subsets or spec.subsets:
-        ts = TrainSet.load(args.task, subset)
-        methods = [m for m in (args.methods or available_methods(ts)) if m not in args.exclude]
+        ts = None if args.post_only else TrainSet.load(args.task, subset)
+        methods = [] if args.post_only else [m for m in (args.methods or available_methods(ts)) if m not in args.exclude]
         for method in methods:
             t0 = time.time()
             heads, chip_ids, counts = train_and_evaluate(method, ts, val, scorer, args.seeds, cfg)

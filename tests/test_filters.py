@@ -33,3 +33,15 @@ def test_small_inverse_matches_linalg():
         m = torch.randn(50, g, g, dtype=torch.float64)
         m = m @ m.transpose(-1, -2) + 0.1 * torch.eye(g, dtype=torch.float64)
         assert torch.allclose(_small_inverse(m), torch.linalg.inv(m), atol=1e-8)
+
+
+def test_s1_guidance_batched_matches_per_chip():
+    import numpy as np
+    from eoup.data.rgb import s1_guidance
+    rng = np.random.default_rng(0)
+    s1 = rng.uniform(-40, 5, size=(5, 2, 8, 8)).astype(np.float32)
+    batched = s1_guidance(s1)
+    assert batched.shape == s1.shape and np.isfinite(batched).all()
+    for i in range(len(s1)):
+        np.testing.assert_array_equal(batched[i], s1_guidance(s1[i]))
+    np.testing.assert_allclose(s1_guidance(np.array([[[-25.0]], [[-5.0]]])), [[[0.0]], [[1.0]]])
