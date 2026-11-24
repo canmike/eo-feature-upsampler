@@ -41,19 +41,24 @@ def _seed_mean_scores(counts: np.ndarray, weights: np.ndarray, metric_fn: Metric
                      for b in range(sums.shape[0])])
 
 
-def paired_bootstrap(counts_a: np.ndarray, counts_b: np.ndarray, metric_fn: MetricFn, metric: str,
-                     n_boot: int = 1000, seed: int = 0) -> Gain:
-    """Gain of method A over B. ``counts_*`` are (seeds, chips, K) on the same chip order."""
+def bootstrap_gains(counts_a: np.ndarray, counts_b: np.ndarray, metric_fn: MetricFn, metric: str,
+                    n_boot: int = 1000, seed: int = 0) -> np.ndarray:
+    """The (n_boot,) resampled gains A - B. The same seed gives the same chip resamples, so
+    gains of different methods against one baseline stay paired replicate by replicate."""
     counts_a, counts_b = np.atleast_3d(counts_a), np.atleast_3d(counts_b)
     if counts_a.shape[1] != counts_b.shape[1]:
         raise ValueError("both methods must be scored on the same chips")
     n = counts_a.shape[1]
-    rng = np.random.default_rng(seed)
-    weights = rng.multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(np.float64)
-    full = np.ones((1, n))
-    a = _seed_mean_scores(counts_a, weights, metric_fn, metric)
-    b = _seed_mean_scores(counts_b, weights, metric_fn, metric)
-    gains = a - b
+    weights = np.random.default_rng(seed).multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(np.float64)
+    return _seed_mean_scores(counts_a, weights, metric_fn, metric) - _seed_mean_scores(counts_b, weights, metric_fn, metric)
+
+
+def paired_bootstrap(counts_a: np.ndarray, counts_b: np.ndarray, metric_fn: MetricFn, metric: str,
+                     n_boot: int = 1000, seed: int = 0) -> Gain:
+    """Gain of method A over B. ``counts_*`` are (seeds, chips, K) on the same chip order."""
+    counts_a, counts_b = np.atleast_3d(counts_a), np.atleast_3d(counts_b)
+    gains = bootstrap_gains(counts_a, counts_b, metric_fn, metric, n_boot, seed)
+    full = np.ones((1, counts_a.shape[1]))
     return Gain(metric=metric,
                 score_a=float(_seed_mean_scores(counts_a, full, metric_fn, metric)[0]),
                 score_b=float(_seed_mean_scores(counts_b, full, metric_fn, metric)[0]),
