@@ -7,7 +7,7 @@
   "config": {
     "params": {
       "a": 0.5,
-      "b": 0.05
+      "b": 0.1
     },
     "grid": [
       [
@@ -62,19 +62,19 @@
     "selected_on": "val"
   },
   "git": {
-    "commit": "7591325bdf952463b5c004a00d5f91a58546fe02",
-    "dirty": false
+    "commit": "64b2cb1a4f4fd31b17506f89a7f5b4a8d7682f8e",
+    "dirty": true
   },
   "checksums": {},
-  "start": "2026-11-24T01:03:44",
-  "end": "2026-11-24T01:03:44",
-  "wall_seconds": 0.012628793716430664,
-  "host": "jrc0931",
+  "start": "2026-11-24T02:25:38",
+  "end": "2026-11-24T02:25:38",
+  "wall_seconds": 0.03147768974304199,
+  "host": "jrc0923",
   "python": "3.12.16",
   "torch": "2.7.0+cu128",
   "gpu": {
     "name": "NVIDIA H100",
     "count": 1,
-    "peak_memory_gb": 15.591002112
+    "peak_memory_gb": 0.179659776
   }
 }

@@ -2,17 +2,17 @@
 
 ## Main metric (mIoU, or RMSE for BioMassters), seed mean
 
-|                           |   anyup_multi |   anyup_multi_ctrl |   anyup_paper |   anyup_paper_ctrl |   bilinear |   bilinear_full |   guided_filter |    jbu |    naf |   rawcat_conv |   rawcat_linear |   reachability_anyup |     ua |
-|:--------------------------|--------------:|-------------------:|--------------:|-------------------:|-----------:|----------------:|----------------:|-------:|-------:|--------------:|----------------:|---------------------:|-------:|
-| ('ai4smallfarms', 'S2')   |         35.79 |              35.79 |         35.79 |              35.79 |      35.79 |           35.79 |           35.79 |  35.79 |  35.79 |         36.4  |           35.79 |                35.85 |  35.79 |
-| ('biomassters', 'S1')     |        nan    |             nan    |        nan    |             nan    |      58.04 |           58.04 |          nan    | nan    | nan    |        nan    |           56.74 |                36.9  | nan    |
-| ('biomassters', 'S1+S2')  |         51.35 |             nan    |         51.43 |             nan    |      55.27 |           55.27 |           53.36 |  50.71 |  51.36 |        nan    |           49.78 |                30.92 | nan    |
-| ('biomassters', 'S2')     |         52.59 |              58.57 |         52.61 |              58.35 |      56.63 |           56.63 |           54.66 |  51.95 |  52.68 |        nan    |           51.27 |                33.19 | nan    |
-| ('hlsburnscars', 'S2')    |         71.57 |              70.53 |         71.68 |              70.47 |      71.2  |           71.21 |           71.7  |  71.87 |  71.53 |         80.13 |           71.83 |                88.91 | nan    |
-| ('mados', 'S2')           |         48.01 |              41.56 |         46.87 |              42.54 |      45.39 |           44.88 |           46.06 |  47.24 |  49.69 |         69.64 |           45.58 |                59.09 |  41.88 |
-| ('sen1floods11', 'S1')    |        nan    |             nan    |        nan    |             nan    |      75.42 |           75.66 |           75.34 |  75.62 | nan    |         80.69 |           76.98 |                91.12 | nan    |
-| ('sen1floods11', 'S1+S2') |         82.89 |             nan    |         83.08 |             nan    |      81.77 |           81.83 |           82.4  |  82.57 |  82.77 |         90.85 |           86.05 |                95.04 |  82.77 |
-| ('sen1floods11', 'S2')    |         82.2  |              79.25 |         82.54 |              79.47 |      81.11 |           81.14 |           81.76 |  81.92 |  82.21 |         91.1  |           83.84 |                92.59 |  82.11 |
+|                           |   anyup_multi |   anyup_multi_ctrl |   anyup_paper |   anyup_paper_ctrl |   bilinear |   bilinear_full |   guided_filter |   jbu |    naf |   rawcat_conv |   rawcat_linear |   reachability_anyup |     ua |
+|:--------------------------|--------------:|-------------------:|--------------:|-------------------:|-----------:|----------------:|----------------:|------:|-------:|--------------:|----------------:|---------------------:|-------:|
+| ('ai4smallfarms', 'S2')   |         35.79 |              35.79 |         35.79 |              35.79 |      35.79 |           35.79 |           35.79 | 35.79 |  35.79 |         36.4  |           35.79 |                35.85 |  35.79 |
+| ('biomassters', 'S1')     |        nan    |             nan    |        nan    |             nan    |      58.04 |           58.04 |           57.64 | 56.97 | nan    |         51.92 |           56.74 |                36.9  | nan    |
+| ('biomassters', 'S1+S2')  |         51.35 |             nan    |         51.43 |             nan    |      55.27 |           55.27 |           53.36 | 50.71 |  51.36 |         40.81 |           49.78 |                30.92 | nan    |
+| ('biomassters', 'S2')     |         52.59 |              58.57 |         52.61 |              58.35 |      56.63 |           56.63 |           54.66 | 51.95 |  52.68 |         43.42 |           51.27 |                33.19 | nan    |
+| ('hlsburnscars', 'S2')    |         71.57 |              70.53 |         71.68 |              70.47 |      71.2  |           71.21 |           71.7  | 71.87 |  71.53 |         80.13 |           71.83 |                88.91 | nan    |
+| ('mados', 'S2')           |         48.01 |              41.56 |         46.87 |              42.54 |      45.39 |           44.88 |           46.06 | 47.24 |  49.69 |         69.64 |           45.58 |                59.09 |  41.88 |
+| ('sen1floods11', 'S1')    |        nan    |             nan    |        nan    |             nan    |      75.42 |           75.66 |           75.98 | 76.62 | nan    |         80.69 |           76.98 |                91.12 | nan    |
+| ('sen1floods11', 'S1+S2') |         82.89 |             nan    |         83.08 |             nan    |      81.77 |           81.83 |           82.4  | 82.57 |  82.77 |         90.85 |           86.05 |                95.04 |  82.77 |
+| ('sen1floods11', 'S2')    |         82.2  |              79.25 |         82.54 |              79.47 |      81.11 |           81.14 |           81.76 | 81.92 |  82.21 |         91.1  |           83.84 |                92.59 |  82.11 |
 
 ## Gain over bilinear, 95% bootstrap interval
 
@@ -43,9 +43,10 @@
 | ai4smallfarms | S2       | reachability_anyup | mIoU     |   35.85 |      35.79 |   0.06 |   0    |   0.12 | False            |
 | ai4smallfarms | S2       | reachability_anyup | IoU_main |    0.1  |       0    |   0.1  |   0    |   0.19 | False            |
 | biomassters   | S1       | bilinear_full      | RMSE     |   58.04 |      58.04 |  -0    |  -0    |   0    | False            |
-| biomassters   | S1       | guided_filter      | RMSE     |  nan    |      58.04 | nan    | nan    | nan    | False            |
-| biomassters   | S1       | jbu                | RMSE     |  nan    |      58.04 | nan    | nan    | nan    | False            |
+| biomassters   | S1       | guided_filter      | RMSE     |   57.64 |      58.04 |  -0.4  |  -0.44 |  -0.36 | True             |
+| biomassters   | S1       | jbu                | RMSE     |   56.97 |      58.04 |  -1.07 |  -1.14 |  -1    | True             |
 | biomassters   | S1       | rawcat_linear      | RMSE     |   56.74 |      58.04 |  -1.3  |  -1.39 |  -1.22 | True             |
+| biomassters   | S1       | rawcat_conv        | RMSE     |   51.92 |      58.04 |  -6.12 |  -6.31 |  -5.94 | True             |
 | biomassters   | S1       | reachability_anyup | RMSE     |   36.9  |      58.04 | -21.15 | -21.54 | -20.76 | True             |
 | biomassters   | S1+S2    | bilinear_full      | RMSE     |   55.27 |      55.27 |  -0    |  -0    |  -0    | True             |
 | biomassters   | S1+S2    | anyup_paper        | RMSE     |   51.43 |      55.27 |  -3.84 |  -4.04 |  -3.65 | True             |
@@ -54,6 +55,7 @@
 | biomassters   | S1+S2    | guided_filter      | RMSE     |   53.36 |      55.27 |  -1.91 |  -2.03 |  -1.78 | True             |
 | biomassters   | S1+S2    | jbu                | RMSE     |   50.71 |      55.27 |  -4.56 |  -4.87 |  -4.27 | True             |
 | biomassters   | S1+S2    | rawcat_linear      | RMSE     |   49.78 |      55.27 |  -5.48 |  -5.74 |  -5.22 | True             |
+| biomassters   | S1+S2    | rawcat_conv        | RMSE     |   40.81 |      55.27 | -14.45 | -14.87 | -14.03 | True             |
 | biomassters   | S1+S2    | reachability_anyup | RMSE     |   30.92 |      55.27 | -24.34 | -24.87 | -23.79 | True             |
 | biomassters   | S2       | bilinear_full      | RMSE     |   56.63 |      56.63 |   0    |  -0    |   0    | False            |
 | biomassters   | S2       | anyup_paper        | RMSE     |   52.61 |      56.63 |  -4.02 |  -4.21 |  -3.83 | True             |
@@ -64,6 +66,7 @@
 | biomassters   | S2       | guided_filter      | RMSE     |   54.66 |      56.63 |  -1.97 |  -2.07 |  -1.87 | True             |
 | biomassters   | S2       | jbu                | RMSE     |   51.95 |      56.63 |  -4.67 |  -4.97 |  -4.4  | True             |
 | biomassters   | S2       | rawcat_linear      | RMSE     |   51.27 |      56.63 |  -5.36 |  -5.64 |  -5.07 | True             |
+| biomassters   | S2       | rawcat_conv        | RMSE     |   43.42 |      56.63 | -13.21 | -13.71 | -12.69 | True             |
 | biomassters   | S2       | reachability_anyup | RMSE     |   33.19 |      56.63 | -23.43 | -24.17 | -22.7  | True             |
 | hlsburnscars  | S2       | bilinear_full      | mIoU     |   71.21 |      71.2  |   0    |  -0.06 |   0.07 | False            |
 | hlsburnscars  | S2       | bilinear_full      | IoU_main |   48.27 |      48.26 |   0.01 |  -0.11 |   0.12 | False            |
@@ -101,10 +104,10 @@
 | mados         | S2       | reachability_anyup | mIoU     |   59.09 |      45.39 |  13.71 |   9.37 |  18.1  | True             |
 | sen1floods11  | S1       | bilinear_full      | mIoU     |   75.66 |      75.42 |   0.23 |   0.03 |   0.44 | True             |
 | sen1floods11  | S1       | bilinear_full      | IoU_main |   56.9  |      56.45 |   0.43 |   0.07 |   0.79 | True             |
-| sen1floods11  | S1       | guided_filter      | mIoU     |   75.34 |      75.42 |  -0.08 |  -0.17 |   0.01 | False            |
-| sen1floods11  | S1       | guided_filter      | IoU_main |   56.31 |      56.45 |  -0.15 |  -0.31 |   0.02 | False            |
-| sen1floods11  | S1       | jbu                | mIoU     |   75.62 |      75.42 |   0.2  |   0    |   0.43 | True             |
-| sen1floods11  | S1       | jbu                | IoU_main |   56.78 |      56.45 |   0.33 |  -0.02 |   0.74 | False            |
+| sen1floods11  | S1       | guided_filter      | mIoU     |   75.98 |      75.42 |   0.57 |  -0.07 |   1.23 | False            |
+| sen1floods11  | S1       | guided_filter      | IoU_main |   57.33 |      56.45 |   0.88 |  -0.27 |   2.06 | False            |
+| sen1floods11  | S1       | jbu                | mIoU     |   76.62 |      75.42 |   1.24 |   0.44 |   2.11 | True             |
+| sen1floods11  | S1       | jbu                | IoU_main |   58.51 |      56.45 |   2.12 |   0.73 |   3.66 | True             |
 | sen1floods11  | S1       | rawcat_linear      | mIoU     |   76.98 |      75.42 |   1.56 |   0.93 |   2.19 | True             |
 | sen1floods11  | S1       | rawcat_linear      | IoU_main |   59.2  |      56.45 |   2.74 |   1.64 |   3.81 | True             |
 | sen1floods11  | S1       | rawcat_conv        | mIoU     |   80.69 |      75.42 |   5.21 |   2.23 |   8.23 | True             |

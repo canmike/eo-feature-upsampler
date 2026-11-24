@@ -1,0 +1,4 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_terramind_tiny_upernet_hlsburnscars_S2_s0,1.14,upernet_frozen,terramind_tiny,hlsburnscars,val,S2,0,mIoU,83.932
+step_1_14_terramind_tiny_upernet_hlsburnscars_S2_s0,1.14,upernet_frozen,terramind_tiny,hlsburnscars,val,S2,0,IoU_0,96.183
+step_1_14_terramind_tiny_upernet_hlsburnscars_S2_s0,1.14,upernet_frozen,terramind_tiny,hlsburnscars,val,S2,0,IoU_1,71.681
