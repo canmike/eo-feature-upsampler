@@ -4,7 +4,7 @@ step: "2.5"
 objective: B          # A: crop reconstruction, B: shifted windows
 variant: V1            # V1: S1 + S2 input layers, V3: S2 RGB only
 init: anyup_multi    # random | anyup_multi (run C)
-steps: 100000          # fixed after the J4 throughput measurement
+steps: 60000           # J5: same for all runs; objective A runs at ~6 it/s (D36)
 batch_size: 4
 lr: 2.0e-4
 weight_decay: 1.0e-5

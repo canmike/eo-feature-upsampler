@@ -1,0 +1,6 @@
+# J5 phase 2: run A's validation evaluation, one task per GPU.
+python scripts/cache_upsampled.py --task sen1floods11 --method ours_A && python scripts/train_heads.py --task sen1floods11 --methods ours_A --no-post --step 2.5
+python scripts/cache_upsampled.py --task mados --method ours_A && python scripts/train_heads.py --task mados --methods ours_A --no-post --step 2.5
+python scripts/cache_upsampled.py --task biomassters --method ours_A && python scripts/train_heads.py --task biomassters --methods ours_A --no-post --step 2.5
+python scripts/cache_upsampled.py --task hlsburnscars --method ours_A && python scripts/train_heads.py --task hlsburnscars --methods ours_A --no-post --step 2.5
+python scripts/cache_upsampled.py --task ai4smallfarms --method ours_A && python scripts/train_heads.py --task ai4smallfarms --methods ours_A --no-post --step 2.5

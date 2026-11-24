@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_4_ours_B_short_mados_S2_s1",
+  "step": "2.4",
+  "method": "ours_B_short",
+  "encoder": "terramind_tiny",
+  "seed": 1,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1433,
+    "val_chips": 642,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f75042c6d8ad032eb3aea13919b3ee4cb3e77c76",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-11-24T18:11:18",
+  "end": "2026-11-24T18:11:18",
+  "wall_seconds": 0.044872283935546875,
+  "host": "jrc0937",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 2.451901952
+  }
+}

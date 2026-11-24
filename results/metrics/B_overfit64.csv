@@ -1,0 +1,6 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+B_overfit64,2.3,ours_B_overfit64,terramind_tiny,terramesh,val,mixed,0,steps,10781.0
+B_overfit64,2.3,ours_B_overfit64,terramind_tiny,terramesh,val,mixed,0,train_main_last100,0.09317330121994019
+B_overfit64,2.3,ours_B_overfit64,terramind_tiny,terramesh,val,mixed,0,it_per_s,11.952260273742898
+B_overfit64,2.3,ours_B_overfit64,terramind_tiny,terramesh,val,mixed,0,heldout_loss,0.10557716619223356
+B_overfit64,2.3,ours_B_overfit64,terramind_tiny,terramesh,val,mixed,0,norm_ratio,0.9866544529795647
