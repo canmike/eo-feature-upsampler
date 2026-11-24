@@ -1,0 +1,10 @@
+task,subset,metric,best_method,score
+ai4smallfarms,S2,mIoU,jbu,35.793570614300386
+biomassters,S1,RMSE,rawcat_linear,56.736837521293836
+biomassters,S1+S2,RMSE,rawcat_linear,49.78414474028585
+biomassters,S2,RMSE,rawcat_linear,51.269565208655045
+hlsburnscars,S2,mIoU,jbu,71.87046594969162
+mados,S2,mIoU,naf,49.68610831647783
+sen1floods11,S1,mIoU,rawcat_linear,76.97892948607125
+sen1floods11,S1+S2,mIoU,rawcat_linear,86.05078027613195
+sen1floods11,S2,mIoU,rawcat_linear,83.83929709688965
