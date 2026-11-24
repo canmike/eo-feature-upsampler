@@ -1,0 +1,4 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_unet_unet_hlsburnscars_S2_s0,1.14,unet_scratch,unet,hlsburnscars,val,S2,0,mIoU,87.895
+step_1_14_unet_unet_hlsburnscars_S2_s0,1.14,unet_scratch,unet,hlsburnscars,val,S2,0,IoU_0,97.285
+step_1_14_unet_unet_hlsburnscars_S2_s0,1.14,unet_scratch,unet,hlsburnscars,val,S2,0,IoU_1,78.505

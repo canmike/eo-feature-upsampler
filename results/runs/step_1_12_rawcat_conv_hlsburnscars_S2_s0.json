@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_12_rawcat_conv_hlsburnscars_S2_s0",
+  "step": "1.12",
+  "method": "rawcat_conv",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "head": "GroupedConvHeads",
+    "epochs": 80,
+    "train_windows": 1944,
+    "val_chips": 54,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "7591325bdf952463b5c004a00d5f91a58546fe02",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T01:53:46",
+  "end": "2026-11-24T01:53:48",
+  "wall_seconds": 1.3099994659423828,
+  "host": "jrc0931",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 6.954156032
+  }
+}

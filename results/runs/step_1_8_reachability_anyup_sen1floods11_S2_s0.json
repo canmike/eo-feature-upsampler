@@ -1,0 +1,27 @@
+{
+  "run_id": "step_1_8_reachability_anyup_sen1floods11_S2_s0",
+  "step": "1.8",
+  "method": "reachability_anyup",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "window": "AnyUp window_ratio=0.1 (<=5x5 patches)",
+    "head": "step 1.4 bilinear"
+  },
+  "git": {
+    "commit": "7591325bdf952463b5c004a00d5f91a58546fe02",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T01:29:41",
+  "end": "2026-11-24T01:29:41",
+  "wall_seconds": 0.010141849517822266,
+  "host": "jrc0931",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 5.965504512
+  }
+}

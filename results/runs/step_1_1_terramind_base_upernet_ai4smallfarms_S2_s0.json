@@ -1,0 +1,58 @@
+{
+  "run_id": "step_1_1_terramind_base_upernet_ai4smallfarms_S2_s0",
+  "step": "1.1",
+  "method": "upernet_frozen",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "1.1",
+      "task": "ai4smallfarms",
+      "encoder": "terramind_base",
+      "decoder": "upernet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": []
+    },
+    "overrides": [
+      "task=segmentation",
+      "dataset=ai4smallfarms",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/ai4smallfarms",
+      "decoder=seg_upernet",
+      "criterion=cross_entropy",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=0",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_1_terramind_base_upernet_ai4smallfarms_S2_s0",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "dataset.num_classes=2",
+      "encoder=terramind_base",
+      "encoder.task=ai4smallfarms",
+      "encoder.subset=S2",
+      "preprocessing=seg_wo_norm",
+      "encoder.input_bands={optical:[B2,B3,B4,B8]}",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "c980c6ae12cced9ddc3a949d3dd83dc9caeeb6d0",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T00:15:52",
+  "end": "2026-11-24T00:18:06",
+  "wall_seconds": 134.2688684463501,
+  "host": "jrc0939",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

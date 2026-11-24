@@ -1,0 +1,17 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,mIoU,69.013
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_0,32.364
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_1,88.65
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_2,68.025
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_3,23.967
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_4,46.539
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_5,87.23
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_6,88.222
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_7,99.912
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_8,67.277
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_9,85.634
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_10,95.334
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_11,38.087
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_12,62.825
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_13,83.642
+step_1_14_terramind_tiny_upernet_mados_S2_s0,1.14,upernet_frozen,terramind_tiny,mados,val,S2,0,IoU_14,67.486

@@ -1,0 +1,4 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_unet_unet_sen1floods11_S1S2_s0,1.14,unet_scratch,unet,sen1floods11,val,S1+S2,0,mIoU,91.172
+step_1_14_unet_unet_sen1floods11_S1S2_s0,1.14,unet_scratch,unet,sen1floods11,val,S1+S2,0,IoU_0,97.94
+step_1_14_unet_unet_sen1floods11_S1S2_s0,1.14,unet_scratch,unet,sen1floods11,val,S1+S2,0,IoU_1,84.404

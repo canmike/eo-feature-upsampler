@@ -1,0 +1,55 @@
+{
+  "run_id": "step_1_14_unet_unet_hlsburnscars_S2_s0",
+  "step": "1.14",
+  "method": "unet_scratch",
+  "encoder": "unet",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "1.14",
+      "task": "hlsburnscars",
+      "encoder": "unet",
+      "decoder": "unet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": []
+    },
+    "overrides": [
+      "task=segmentation",
+      "dataset=hlsburnscars",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/hlsburnscars",
+      "decoder=seg_unet",
+      "criterion=cross_entropy",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=0",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_unet_unet_hlsburnscars_S2_s0",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "encoder=unet_encoder",
+      "preprocessing=seg_default",
+      "finetune=true",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "c980c6ae12cced9ddc3a949d3dd83dc9caeeb6d0",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T00:09:59",
+  "end": "2026-11-24T00:18:18",
+  "wall_seconds": 498.9112334251404,
+  "host": "jrc0939",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

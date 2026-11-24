@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_4_bilinear_full_sen1floods11_S1S2_s1",
+  "step": "1.4",
+  "method": "bilinear_full",
+  "encoder": "terramind_tiny",
+  "seed": 1,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1008,
+    "val_chips": 89,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "7591325bdf952463b5c004a00d5f91a58546fe02",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T01:08:57",
+  "end": "2026-11-24T01:08:57",
+  "wall_seconds": 0.007948637008666992,
+  "host": "jrc0931",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 5.898395648
+  }
+}

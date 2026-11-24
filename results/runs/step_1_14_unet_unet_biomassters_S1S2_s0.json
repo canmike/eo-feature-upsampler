@@ -1,0 +1,56 @@
+{
+  "run_id": "step_1_14_unet_unet_biomassters_S1S2_s0",
+  "step": "1.14",
+  "method": "unet_scratch",
+  "encoder": "unet",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "1.14",
+      "task": "biomassters",
+      "encoder": "unet",
+      "decoder": "unet",
+      "subset": "S1+S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": []
+    },
+    "overrides": [
+      "task=regression",
+      "dataset=biomassters",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/biomassters",
+      "decoder=reg_unet",
+      "criterion=mse",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=0",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_unet_unet_biomassters_S1S2_s0",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "dataset.multi_temporal=1",
+      "encoder=unet_encoder",
+      "preprocessing=reg_default",
+      "finetune=true",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "c980c6ae12cced9ddc3a949d3dd83dc9caeeb6d0",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T00:02:14",
+  "end": "2026-11-24T00:37:13",
+  "wall_seconds": 2098.857029914856,
+  "host": "jrc0939",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

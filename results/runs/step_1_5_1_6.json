@@ -1,0 +1,38 @@
+{
+  "run_id": "step_1_5_1_6",
+  "step": "1.5/1.6",
+  "method": "feature_probe",
+  "encoder": "terramind_tiny",
+  "seed": null,
+  "config": {
+    "n": 500,
+    "shard": "ssl4eos12_shard_000001",
+    "shifts": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ]
+  },
+  "git": {
+    "commit": "c980c6ae12cced9ddc3a949d3dd83dc9caeeb6d0",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-23T23:59:21",
+  "end": "2026-11-23T23:59:51",
+  "wall_seconds": 29.668517112731934,
+  "host": "jrc0931",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.621403648
+  }
+}

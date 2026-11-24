@@ -1,0 +1,17 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,mIoU,56.98
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_0,47.91
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_1,59.726
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_2,46.708
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_3,31.667
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_4,50.212
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_5,53.558
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_6,81.001
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_7,99.989
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_8,25.0
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_9,75.205
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_10,73.859
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_11,41.079
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_12,45.521
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_13,49.64
+step_1_14_unet_unet_mados_S2_s0,1.14,unet_scratch,unet,mados,val,S2,0,IoU_14,73.621
