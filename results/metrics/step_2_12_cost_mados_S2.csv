@@ -1,0 +1,7 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,upernet_ms_per_window,1.9779980182647707
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,upernet_peak_memory_gb,0.77690368
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,upernet_trainable_params_m,27.994575
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,ours_conv_ms_per_window,6.284106969833374
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,ours_conv_peak_memory_gb,4.021978624
+step_2_12_cost_mados_S2,2.12,cost,terramind_tiny,mados,n/a,S2,,ours_conv_trainable_params_m,1.028047

@@ -196,6 +196,9 @@ corrupt results.
   missing months come back as all-zero arrays (D16).
 - **Run records take the git commit at run start** (`RunRecord`); still, do not edit code that a
   queued or running job will load later (gpu_queue chains start Python processes hours in).
+- **PANGAEA evaluate-only mode** (`train=false ckpt_dir=…`) reloads the saved config: it reset the split to
+  validation (patched) and still needs the training config groups to compose. Run directories can hold
+  earlier failed or killed attempts: pick the newest subdirectory with a `*_best.pth` (`run_pangaea.py`).
 - **TerraMesh `train_metadata.parquet` has wrong `S1_time` for SSL4EO-S12 seasons 1–3** (D32). Read
   timestamps from the zarr files.
 - **`torch.linalg.solve` on ~10^5+ tiny batched systems corrupted GPU memory** (NaNs appeared

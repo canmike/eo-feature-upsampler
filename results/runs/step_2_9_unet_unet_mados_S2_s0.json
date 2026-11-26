@@ -1,0 +1,40 @@
+{
+  "run_id": "step_2_9_unet_unet_mados_S2_s0",
+  "step": "2.9",
+  "method": "unet_scratch",
+  "encoder": "unet",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "2.9",
+      "task": "mados",
+      "encoder": "unet",
+      "decoder": "unet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 8,
+      "extra": [],
+      "eval_test": true,
+      "trained_step": "1.14"
+    },
+    "checkpoint_dir": "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_unet_unet_mados_S2_s0/20261124_000228_1e3a02_unet_encoder_seg_unet_mados"
+  },
+  "git": {
+    "commit": "d347779d6a74974061e3e4cfae97ce1e6708772a",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-26T18:08:44",
+  "end": "2026-11-26T18:09:33",
+  "wall_seconds": 49.734806060791016,
+  "host": "jrc0925",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

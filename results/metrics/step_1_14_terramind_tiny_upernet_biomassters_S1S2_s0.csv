@@ -1,0 +1,2 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_terramind_tiny_upernet_biomassters_S1S2_s0,1.14,upernet_frozen,terramind_tiny,biomassters,val,S1+S2,0,RMSE,41.383

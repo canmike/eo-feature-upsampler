@@ -1,0 +1,29 @@
+{
+  "run_id": "step_2_12_cost_sen1floods11_S1S2",
+  "step": "2.12",
+  "method": "cost",
+  "encoder": "terramind_tiny",
+  "seed": null,
+  "config": {
+    "batch": 8,
+    "size": 224,
+    "precision": "bf16",
+    "run": "A"
+  },
+  "git": {
+    "commit": "3e2da09170111ca4a3be76f0d9b2547757590b02",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-26T17:54:01",
+  "end": "2026-11-26T17:54:01",
+  "wall_seconds": 0.23461174964904785,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 4.05714176
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "run_id": "step_2_10_terramind_tiny_upernet_biomassters_S1S2_s0",
+  "step": "2.10",
+  "method": "upernet_frozen",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "2.10",
+      "task": "biomassters",
+      "encoder": "terramind_tiny",
+      "decoder": "upernet",
+      "subset": "S1+S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 8,
+      "extra": [],
+      "eval_test": true,
+      "trained_step": "1.14"
+    },
+    "checkpoint_dir": "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_terramind_tiny_upernet_biomassters_S1S2_s0/20261126_162812_e691a5_terramind_tiny_reg_upernet_biomassters"
+  },
+  "git": {
+    "commit": "d347779d6a74974061e3e4cfae97ce1e6708772a",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-26T18:08:44",
+  "end": "2026-11-26T18:10:03",
+  "wall_seconds": 78.94683527946472,
+  "host": "jrc0925",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

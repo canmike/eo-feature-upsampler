@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,mIoU,72.34991200249672
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,accuracy,95.15381720847506
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,IoU_0,94.90916319123896
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,precision_0,95.30501471752346
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,recall_0,99.56427551557228
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,F1_0,97.38809775517528
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,IoU_1,49.79066081375447
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,precision_1,92.39802076060975
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,recall_1,51.91745414075204
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,F1_1,66.48032733584476
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,IoU_main,49.79066081375447
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,boundary_F1_1px,12.68262647798736
+step_2_9_bilinear_hlsburnscars_S2_s2,2.9,bilinear,terramind_tiny,hlsburnscars,test,S2,2,boundary_F1_2px,19.454635704152555
