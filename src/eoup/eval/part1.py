@@ -8,6 +8,7 @@ into per-chip count vectors for the bootstrap.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Callable, Iterator
 
@@ -24,7 +25,7 @@ from eoup.eval.metrics import RegScorer, SegScorer
 from eoup.upsamplers.model import load_upsampler, pack_guidance
 from eoup.upsamplers.released import AnyUpUpsampler, NAFUpsampler, UpsampleAnything, bilinear
 
-DEVICE = "cuda"
+DEVICE = os.environ.get("EOUP_DEVICE", "cuda")   # "cpu" for small figure scripts on the login node
 
 
 def subset_rows(windows, subset: str) -> np.ndarray:
