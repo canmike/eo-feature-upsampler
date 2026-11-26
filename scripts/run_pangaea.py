@@ -94,7 +94,11 @@ def evaluate_test(args, run_id: str, trained_dir: Path) -> None:
     exp_dir = next(d for d in trained_dir.iterdir() if (d / "configs" / "config.yaml").exists())
     record = RunRecord(run_id=run_id, step=args.step, method=f"{args.decoder}_frozen" if args.encoder != "unet" else "unet_scratch",
                        encoder=args.encoder, seed=args.seed, config={"args": vars(args), "checkpoint_dir": str(exp_dir)})
-    run_pangaea(["train=false", f"ckpt_dir={exp_dir}", "+final_eval_split=test", "+allow_test=true"])
+    # Hydra still needs the training config groups to compose; run.py then reloads the saved config.
+    ov = overrides(args.task, args.encoder, args.decoder, args.subset, args.seed, args.epochs, args.precision,
+                   trained_dir)
+    run_pangaea(ov + [f"num_workers={args.num_workers}", f"test_num_workers={args.num_workers}", "train=false",
+                      f"ckpt_dir={exp_dir}", "+final_eval_split=test", "+allow_test=true"])
     log = max(exp_dir.glob("test.log*"), key=lambda f: f.stat().st_mtime).read_text()
     metrics = parse_score(log, TASKS[args.task].kind == "segmentation")
     print(run_id, metrics, flush=True)
