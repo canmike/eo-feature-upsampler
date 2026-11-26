@@ -105,7 +105,8 @@ def encode(encoder: TerraMindEncoder, spec, s2: np.ndarray | None, s1: np.ndarra
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--task", required=True, choices=list(TASKS))
-    p.add_argument("--split", required=True, choices=["train", "val"])
+    p.add_argument("--split", required=True, choices=["train", "val", "test"])
+    p.add_argument("--allow-test", action="store_true", help="unlock the test split (G2/G3 only)")
     p.add_argument("--num-workers", type=int, default=14)
     p.add_argument("--limit", type=int, help="first N chips only (smoke tests)")
     args = p.parse_args()
@@ -115,7 +116,8 @@ def main() -> None:
     rng = np.random.default_rng(SEED)
 
     rows, labels, s2s, s1s = [], [], [], []
-    for win in cut_windows(TaskData(args.task, args.split), args.split, args.num_workers, args.limit):
+    data = TaskData(args.task, args.split, allow_test=args.allow_test)
+    for win in cut_windows(data, args.split, args.num_workers, args.limit):
         labels.append(win.pop("label"))
         s2s.append(win.pop("s2"))
         s1s.append(win.pop("s1"))

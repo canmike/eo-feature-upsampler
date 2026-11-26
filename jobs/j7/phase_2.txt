@@ -1,0 +1,34 @@
+# J7 phase 2 (longest first): BioMassters UPerNet reference (D28), Upsample Anything fits on test,
+# retrained conv heads, linear heads and filters on test, step 2.12a, decoder references on test, cost.
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task biomassters --subset S1+S2 && python scripts/run_pangaea.py --step 2.10 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task biomassters --subset S1+S2
+python scripts/evaluate_test.py --task hlsburnscars --methods rawcat_conv --allow-test
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 0 --num-shards 4 --splits test --allow-test
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 1 --num-shards 4 --splits test --allow-test
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 2 --num-shards 4 --splits test --allow-test
+python scripts/cache_upsampled.py --task mados --method ua_fit --shard 3 --num-shards 4 --splits test --allow-test
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 0 --num-shards 2 --splits test --allow-test
+python scripts/cache_upsampled.py --task sen1floods11 --method ua_fit --shard 1 --num-shards 2 --splits test --allow-test
+python scripts/evaluate_test.py --task biomassters --subsets S1+S2 --methods rawcat_conv --epochs 20 --allow-test
+python scripts/evaluate_test.py --task biomassters --subsets S2 --methods rawcat_conv --epochs 20 --allow-test
+python scripts/evaluate_test.py --task biomassters --subsets S1 --methods rawcat_conv --epochs 20 --allow-test
+python scripts/evaluate_test.py --task sen1floods11 --subsets S1+S2 --methods rawcat_conv --allow-test
+python scripts/evaluate_test.py --task sen1floods11 --subsets S2 --methods rawcat_conv --allow-test
+python scripts/evaluate_test.py --task sen1floods11 --subsets S1 --methods rawcat_conv --allow-test
+python scripts/evaluate_test.py --task mados --methods rawcat_conv --allow-test
+python scripts/evaluate_test.py --task sen1floods11 --subsets S1+S2 --methods ours_A_conv --allow-test
+python scripts/evaluate_test.py --task mados --methods ours_A_conv --allow-test
+python scripts/evaluate_test.py --task biomassters --methods bilinear rawcat_linear anyup_paper anyup_multi naf guided_filter jbu ours_A ours_A_ctrl --allow-test
+python scripts/evaluate_test.py --task mados --methods bilinear rawcat_linear anyup_paper anyup_multi naf guided_filter jbu ours_A ours_A_ctrl --allow-test
+python scripts/evaluate_test.py --task sen1floods11 --methods bilinear rawcat_linear anyup_paper anyup_multi naf guided_filter jbu ours_A ours_A_ctrl --allow-test
+python scripts/evaluate_test.py --task hlsburnscars --methods bilinear rawcat_linear anyup_paper anyup_multi naf guided_filter jbu ours_A ours_A_ctrl --allow-test
+python scripts/evaluate_test.py --task ai4smallfarms --methods bilinear rawcat_linear anyup_paper anyup_multi naf guided_filter jbu ours_A ours_A_ctrl rawcat_conv --allow-test && python scripts/cache_upsampled.py --task ai4smallfarms --method ua_fit --splits test --allow-test
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task sen1floods11 --subset S1+S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task mados --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task hlsburnscars --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task ai4smallfarms --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task sen1floods11 --subset S1+S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task mados --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task hlsburnscars --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task ai4smallfarms --subset S2
+python scripts/run_pangaea.py --step 2.10 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task biomassters --subset S1+S2
+python scripts/step_2_12_cost.py --task sen1floods11 --subset S1+S2 && python scripts/step_2_12_cost.py --task mados --subset S2

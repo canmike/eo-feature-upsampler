@@ -1,0 +1,16 @@
+diff --git a/pangaea/run.py b/pangaea/run.py
+index e3409ca..523b6c6 100644
+--- a/pangaea/run.py
++++ b/pangaea/run.py
+@@ -106,7 +106,11 @@ def main(cfg: DictConfig) -> None:
+         logger_path = exp_dir / "test.log"
+         # load training config
+         cfg_path = exp_dir / "configs" / "config.yaml"
++        # eoup patch: keep the command line's evaluation split and test unlock (the saved
++        # training config would silently reset them to the validation split).
++        eval_split, allow_test = cfg.get("final_eval_split", "val"), cfg.get("allow_test", False)
+         cfg = OmegaConf.load(cfg_path)
++        cfg.final_eval_split, cfg.allow_test = eval_split, allow_test
+         if cfg.task.trainer.use_wandb and rank == 0:
+             import wandb
+ 

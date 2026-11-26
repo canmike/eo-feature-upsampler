@@ -1,0 +1,4 @@
+# J7 phase 3: Upsample Anything on test (needs the phase 2 fits; primary segmentation tasks, D23).
+python scripts/evaluate_test.py --task sen1floods11 --methods ua --allow-test
+python scripts/evaluate_test.py --task mados --methods ua --allow-test
+python scripts/evaluate_test.py --task ai4smallfarms --methods ua --allow-test

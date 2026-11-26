@@ -1,0 +1,11 @@
+# J7 phase 1: test inputs and TerraMind features; training features of the step 2.11a control (ours_A_ctrl).
+python scripts/cache_inputs.py --task biomassters --split test --allow-test
+python scripts/cache_inputs.py --task mados --split test --allow-test
+python scripts/cache_inputs.py --task hlsburnscars --split test --allow-test
+python scripts/cache_inputs.py --task sen1floods11 --split test --allow-test
+python scripts/cache_inputs.py --task ai4smallfarms --split test --allow-test
+python scripts/cache_upsampled.py --task sen1floods11 --method ours_A_ctrl
+python scripts/cache_upsampled.py --task mados --method ours_A_ctrl
+python scripts/cache_upsampled.py --task biomassters --method ours_A_ctrl
+python scripts/cache_upsampled.py --task hlsburnscars --method ours_A_ctrl
+python scripts/cache_upsampled.py --task ai4smallfarms --method ours_A_ctrl

@@ -127,11 +127,15 @@ class TrainSet:
 
 
 class ValSet:
-    """Validation windows of one task, loaded into host memory and served chip by chip."""
+    """Evaluation windows (validation, or test once unlocked) of one task, loaded into host
+    memory and served chip by chip."""
 
-    def __init__(self, task: str):
+    def __init__(self, task: str, split: str = "val", allow_test: bool = False):
+        if split == "test" and not allow_test:
+            raise PermissionError("Test split is locked before G2/G3 (pass allow_test=True).")
         self.spec = TASKS[task]
-        self.cache = WindowCache(task, "val")
+        self.split = split
+        self.cache = WindowCache(task, split)
         self.windows = self.cache.windows
         self.arrays = {k: np.asarray(self.cache.load(k)) for k in ("labels", "rgb", "s2", "s1", "ctrl_index")
                        if self.cache.exists(k)}

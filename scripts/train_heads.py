@@ -20,15 +20,14 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 
-from eoup.baselines.filters import guided_filter, joint_bilateral_upsampling
 from eoup.data.cache import subset_key
 from eoup.data.tasks import TASKS
 from eoup.data.windows import WINDOW
-from eoup.eval.heads import HeadConfig, LinearHeads, train_conv_heads, train_linear_heads, train_linear_heads_full
-from eoup.eval.part1 import (DEVICE, FeatureSource, TrainSet, ValSet, anyup_window_mask, evaluate, make_scorer,
-                             raw_channels, subset_rows)
-from eoup.eval.records import RunRecord
-from eoup.paths import CHECKPOINT_ROOT, RESULTS_ROOT
+from eoup.eval.head_runs import (HEADS_DIR, filter_predictor, heads_path, load_linear_heads, primary_metric,
+                                 train_and_evaluate, write_runs)
+from eoup.eval.heads import HeadConfig, LinearHeads
+from eoup.eval.part1 import DEVICE, TrainSet, ValSet, anyup_window_mask, evaluate, make_scorer, subset_rows
+from eoup.paths import RESULTS_ROOT
 from eoup.upsamplers.released import bilinear
 
 METHOD_STEP = {
@@ -38,7 +37,6 @@ METHOD_STEP = {
     "naf": "1.13", "ua": "1.13",
 }
 CACHED = ("anyup_paper", "anyup_multi", "anyup_paper_ctrl", "anyup_multi_ctrl", "naf", "ua")
-HEADS_DIR = CHECKPOINT_ROOT / "part1_heads"
 GUIDED_GRID = [(r, eps) for r in (2, 4, 8, 16) for eps in (1e-4, 1e-3, 1e-2, 1e-1)]
 JBU_GRID = [(ss, sr) for ss in (0.5, 1.0, 2.0) for sr in (0.05, 0.1, 0.2, 0.4)]
 
@@ -56,90 +54,24 @@ def method_step(method: str, default: str | None) -> str:
     return default
 
 
-def primary_metric(spec) -> tuple[str, int]:
-    """Metric used to pick filter settings, and its sign (+1 higher is better)."""
-    return ("mIoU", 1) if spec.kind == "segmentation" else ("RMSE", -1)
 
 
-def write_runs(task: str, subset: str, method: str, step: str, seeds: list[int], chip_ids: list[str],
-               counts: np.ndarray, scorer, config: dict) -> float:
-    """One run record per seed; returns the seed-mean primary metric."""
-    name, _ = primary_metric(TASKS[task])
-    values = []
-    for i, seed in enumerate(seeds):
-        run = RunRecord(run_id=f"step_{step.replace('.', '_')}_{method}_{task}_{subset_key(subset)}_s{seed}",
-                        step=step, method=method, encoder="terramind_tiny", seed=seed, config=config)
-        metrics = scorer.metrics(counts[i].sum(0))
-        run.add_metrics(task, "val", subset, metrics)
-        run.write_per_chip(chip_ids, counts[i], scorer.column_names())
-        run.finish()
-        values.append(metrics[name])
-    return float(np.mean(values))
 
 
-def train_and_evaluate(method: str, ts: TrainSet, val: ValSet, scorer, seeds: list[int], cfg: HeadConfig):
-    spec, subset = ts.spec, ts.subset
-    seg = spec.kind == "segmentation"
-    out_dim = spec.num_classes if seg else 1
-    full_valid = (ts.labels != spec.ignore_index) if seg else torch.isfinite(ts.labels)
-    src = FeatureSource(val, method, subset)
-    if method == "bilinear_full":
-        heads = train_linear_heads_full(ts.feats, ts.labels, full_valid, out_dim, spec.kind, seeds, cfg)
-        predict = lambda rows: heads(src(rows))  # noqa: E731
-    elif method == "rawcat_conv":
-        raw = ts.raw_all()
-        make = lambda idx: torch.cat([bilinear(ts.feats[idx].float(), (WINDOW, WINDOW)), raw[idx].float()], 1)  # noqa: E731
-        heads = train_conv_heads(make, ts.labels, full_valid, ts.feats.shape[1] + raw_channels(spec, subset),
-                                 out_dim, spec.kind, seeds, cfg)
-        del raw
-
-        def predict(rows):
-            with torch.autocast("cuda", dtype=torch.bfloat16), torch.no_grad():
-                return heads.shared(torch.cat([src(rows), src.raw(rows)], 1)).float()
-    else:
-        y, valid = ts.sampled_labels
-        x = ts.bilinear_sampled() if method in ("bilinear", "rawcat_linear") else ts.cached_sampled(method)
-        if method == "rawcat_linear":
-            x = torch.cat([x, ts.raw_sampled()], -1)
-        heads = train_linear_heads(x, y, valid, out_dim, spec.kind, seeds, cfg)
-        del x
-        if method == "rawcat_linear":
-            predict = lambda rows: heads(torch.cat([src(rows), src.raw(rows)], 1))  # noqa: E731
-        else:
-            predict = lambda rows: heads(src(rows))  # noqa: E731
-    with torch.no_grad():
-        chip_ids, counts = evaluate(val, subset_rows(val.windows, subset), predict, len(seeds), scorer)
-    return heads, chip_ids, counts
 
 
 # ---------------------------------------------------------------- step 1.11: classical filters
-def patch_scores(heads: LinearHeads, val: ValSet, subset: str, rows: np.ndarray, seg: bool) -> torch.Tensor:
-    """Step 1.4 heads applied to every patch: (B, S*K, 14, 14) probabilities (seg) or values."""
-    feats = torch.from_numpy(val.feats[subset][rows].astype(np.float32)).to(DEVICE)
-    s = heads(feats)                                                 # (S, B, K, 14, 14)
-    if seg:
-        s = s.softmax(2)
-    return s.transpose(0, 1).flatten(1, 2)
 
 
 def run_filters(task: str, subset: str, heads: LinearHeads, val: ValSet, scorer, seeds: list[int]) -> None:
+    """Step 1.11: grid search of both filters on validation; the best setting per family is recorded."""
     spec = TASKS[task]
-    seg = spec.kind == "segmentation"
-    src = FeatureSource(val, "bilinear", subset)
     rows = subset_rows(val.windows, subset)
     name, sign = primary_metric(spec)
     n_s = len(seeds)
 
     def make_predict(family: str, a: float, b: float):
-        def predict(r):
-            scores = patch_scores(heads, val, subset, r, seg)
-            guide = src.guidance(r)
-            if family == "guided_filter":
-                out = guided_filter(bilinear(scores, (WINDOW, WINDOW)), guide, int(a), b)
-            else:
-                out = joint_bilateral_upsampling(scores, guide, a, b)
-            return out.view(len(r), n_s, -1, WINDOW, WINDOW).transpose(0, 1)
-        return predict
+        return filter_predictor(family, a, b, heads, val, subset, n_s)
 
     grid_rows = []
     for family, grid in (("guided_filter", GUIDED_GRID), ("jbu", JBU_GRID)):
@@ -238,13 +170,12 @@ def main() -> None:
                                {"head": type(heads).__name__, "epochs": cfg.epochs, "train_windows": len(ts.rows),
                                 "val_chips": len(chip_ids), "sampled_pixels": ts.pix.shape[1]})
             if isinstance(heads, LinearHeads):
-                torch.save(heads.state(), HEADS_DIR / f"{args.task}_{subset_key(subset)}_{method}.pt")
+                torch.save(heads.state(), heads_path(args.task, subset, method))
             print(f"{args.task} {subset:6s} {method:17s} {name}={value:.3f}  ({time.time() - t0:.0f}s)", flush=True)
             del heads
             torch.cuda.empty_cache()
         if not args.no_post:
-            state = torch.load(HEADS_DIR / f"{args.task}_{subset_key(subset)}_bilinear.pt")
-            heads = LinearHeads(state["weight"].to(DEVICE), state["bias"].to(DEVICE))
+            heads = load_linear_heads(args.task, subset, "bilinear")
             run_reachability(args.task, subset, heads, val, scorer, args.seeds)
             run_filters(args.task, subset, heads, val, scorer, args.seeds)
         del ts
