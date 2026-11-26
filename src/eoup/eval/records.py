@@ -57,6 +57,7 @@ class RunRecord:
     seed: int | None = None
     checksums: dict[str, str] = field(default_factory=dict)
     _start: float = field(default_factory=time.time)
+    _git: dict[str, Any] = field(default_factory=git_state)        # at start: the code that ran
     _metric_rows: list[dict[str, Any]] = field(default_factory=list)
 
     def add_metrics(self, task: str, split: str, subset: str, metrics: dict[str, float]) -> None:
@@ -87,7 +88,7 @@ class RunRecord:
                    "peak_memory_gb": torch.cuda.max_memory_allocated() / 1e9}
         record = {
             "run_id": self.run_id, "step": self.step, "method": self.method, "encoder": self.encoder,
-            "seed": self.seed, "config": self.config, "git": git_state(), "checksums": self.checksums,
+            "seed": self.seed, "config": self.config, "git": self._git, "checksums": self.checksums,
             "start": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(self._start)),
             "end": time.strftime("%Y-%m-%dT%H:%M:%S"), "wall_seconds": time.time() - self._start,
             "host": socket.gethostname(), "python": platform.python_version(), "torch": torch.__version__,

@@ -1,0 +1,43 @@
+{
+  "run_id": "C",
+  "step": "2.5",
+  "method": "ours_C",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "run_id": "C",
+    "step": "2.5",
+    "objective": "B",
+    "variant": "V1",
+    "init": "anyup_multi",
+    "steps": 60000,
+    "batch_size": 4,
+    "lr": 0.0002,
+    "weight_decay": 1e-05,
+    "seed": 0,
+    "num_workers": 14,
+    "band_p_all": 0.5,
+    "log_every": 100,
+    "val_every": 2000,
+    "ckpt_every": 20000,
+    "time_limit_min": 200
+  },
+  "git": {
+    "commit": "f0b3391bff7d8a09f0c3ce2e585c9cecefeaedfb",
+    "dirty": false
+  },
+  "checksums": {
+    "last.pt": "36a9bdf61294f34a68007cd2dd03d03b434cbe4f1caa6490f3a726214ab67b3a"
+  },
+  "start": "2026-11-24T18:25:10",
+  "end": "2026-11-24T19:48:52",
+  "wall_seconds": 5021.950967073441,
+  "host": "jrc0925",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 7.99218176
+  }
+}

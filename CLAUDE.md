@@ -56,6 +56,8 @@ Keep it short.
   billed GPUs: whole nodes, so 15 GPU-hours = 3.75 node-hours = 240 core-h. Before each job,
   estimate its share of the cap. In every report, give the total spent against the cap; take
   actual spend from `sacct`.
+- **Part 2 (steps 2.1–2.12): under 30 GPU-hours** (PI, 2026-11-24, D31). Spend:
+  `python scripts/compute_spend.py --since 2026-11-24T17:00 --cap 30`.
 - **Use all 4 GPUs of every node.** Use DDP, or pack 4 independent runs into one job (one per
   GPU: `CUDA_VISIBLE_DEVICES=$i python ... &`, then `wait`). Group many short runs, such as head
   trainings or seeds, into one job.
@@ -192,6 +194,8 @@ corrupt results.
   (`patches/pangaea_final_eval_on_val.patch`); AI4SmallFarms images and masks were misaligned
   (D17); AI4SmallFarms `num_classes: 1` with cross-entropy has zero loss (D19); BioMassters
   missing months come back as all-zero arrays (D16).
+- **Run records take the git commit at run start** (`RunRecord`); still, do not edit code that a
+  queued or running job will load later (gpu_queue chains start Python processes hours in).
 - **TerraMesh `train_metadata.parquet` has wrong `S1_time` for SSL4EO-S12 seasons 1–3** (D32). Read
   timestamps from the zarr files.
 - **`torch.linalg.solve` on ~10^5+ tiny batched systems corrupted GPU memory** (NaNs appeared

@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_6_ours_V3_ai4smallfarms_S2_s2",
+  "step": "2.6",
+  "method": "ours_V3",
+  "encoder": "terramind_tiny",
+  "seed": 2,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 199,
+    "val_chips": 8,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f0b3391bff7d8a09f0c3ce2e585c9cecefeaedfb",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-24T20:00:03",
+  "end": "2026-11-24T20:00:03",
+  "wall_seconds": 0.00921177864074707,
+  "host": "jrc0925",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 7.713695744
+  }
+}
