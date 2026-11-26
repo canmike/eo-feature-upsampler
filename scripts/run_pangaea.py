@@ -91,7 +91,9 @@ def run_pangaea(ov: list[str]) -> None:
 
 def evaluate_test(args, run_id: str, trained_dir: Path) -> None:
     """Best checkpoint of a trained run (selected on validation) scored once on test."""
-    exp_dir = next(d for d in trained_dir.iterdir() if (d / "configs" / "config.yaml").exists())
+    # A run directory can also hold earlier failed or killed attempts; take the newest one with a best
+    # checkpoint (names start with a timestamp), i.e. the completed run whose validation score was recorded.
+    exp_dir = sorted(d for d in trained_dir.iterdir() if any(d.glob("*_best.pth")))[-1]
     record = RunRecord(run_id=run_id, step=args.step, method=f"{args.decoder}_frozen" if args.encoder != "unet" else "unet_scratch",
                        encoder=args.encoder, seed=args.seed, config={"args": vars(args), "checkpoint_dir": str(exp_dir)})
     # Hydra still needs the training config groups to compose; run.py then reloads the saved config.

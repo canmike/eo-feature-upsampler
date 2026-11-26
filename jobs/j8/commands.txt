@@ -1,0 +1,6 @@
+# J8: decoder test scores that failed in J7 (run-directory choice bug; fixed in run_pangaea.py).
+python scripts/run_pangaea.py --step 2.10 --eval-test --trained-step 1.14 --encoder terramind_tiny --decoder upernet --task biomassters --subset S1+S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task sen1floods11 --subset S1+S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task mados --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task hlsburnscars --subset S2
+python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --encoder unet --decoder unet --task ai4smallfarms --subset S2
