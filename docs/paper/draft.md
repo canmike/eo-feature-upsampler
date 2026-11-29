@@ -206,6 +206,10 @@ Conditions 2–4 hold: no subset worse than bilinear; not worse than released up
 2. Report boundary F1; it separates upsamplers far better than mIoU.
 3. Check whether the encoder's features are consistent under the training objective's transformation for every modality (our magnification test) before choosing an objective.
 
+**Future work:**
+- **Transfer across EO encoders** (THOR, Prithvi, DOFA). Train on each encoder and test on it; then train on each and test on the others, frozen and with no new parameters.
+- **A universal EO upsampler.** One model trained on several EO backbones, conditioned on ground-sampling distance, that works for any EO backbone, including unseen ones.
+
 ## 8. Reproducibility
 
 - Code, configs, run records (git commit, seed, checksums, timings) and per-chip counts for every number are in this repository. The frozen upsampler's checksum is in `results/step_2_8_freeze.json`.

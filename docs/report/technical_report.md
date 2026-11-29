@@ -336,11 +336,14 @@ Each issue was reported at the time; none affects the final numbers.
 - AI4SmallFarms is uninformative for linear heads;
 - the BioMassters S1 product is undocumented.
 
-**Future work, if resumed** (10 GPU-h of the Part 2 cap remain):
-1. The objective-A RGB-only ablation.
-2. A trained JAFAR baseline for TerraMind.
-3. Step 2.12(b): UPerNet + our features.
-4. Part 3: transfer to CROMA, DOFA and Prithvi.
+**Next experiments (Part 2b, approved 2026-11-29, D40; [PART2B_PLAN.md](../PART2B_PLAN.md)):**
+1. Trained literature upsamplers (JAFAR, FeatUp-JBU, UPLiFT) trained for TerraMind-tiny under run A's compute.
+2. Two more Sentinel-2 segmentation datasets from GEO-Bench (m-cashew-plantation, m-SA-crop-type).
+3. The whole study redone on TerraMind-base, including the objective-A RGB-only ablation and an S1-only upsampler.
+
+**Future work:**
+1. **Transfer to THOR, Prithvi and DOFA.** Train our upsampler on each encoder and test it on the same encoder (the diagonal of an encoder × encoder matrix). Then apply each trained upsampler, frozen, to the other encoders (off-diagonal). The feature-unification layer accepts any feature dimension, so no new parameters are needed. Rough cost: 60–80 GPU-h.
+2. **A universal EO upsampler for any EO backbone.** One model trained on several encoders at once (AnyUp's multi-backbone recipe), conditioned on ground-sampling distance and upsampling factor. An image-only-keys variant serves as the encoder-agnostic control. It is evaluated on held-out encoders without new parameters. Rough cost: 40–60 GPU-h on top of item 1.
 
 ## Appendix A: where to find things
 
