@@ -1,6 +1,0 @@
-run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
-jafar,2.7,jafar,terramind_tiny,terramesh,train,mixed,0,steps,300.0
-jafar,2.7,jafar,terramind_tiny,terramesh,train,mixed,0,train_loss_last100,0.14191780529916287
-jafar,2.7,jafar,terramind_tiny,terramesh,train,mixed,0,it_per_s,13.645998757069972
-jafar,2.7,jafar,terramind_tiny,terramesh,train,mixed,0,norm_ratio,0.9769279360771179
-jafar,2.7,jafar,terramind_tiny,terramesh,train,mixed,0,finite,1.0
