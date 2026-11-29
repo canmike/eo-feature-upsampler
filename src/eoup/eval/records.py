@@ -99,7 +99,10 @@ class RunRecord:
         path.write_text(json.dumps(record, indent=2, default=str))
 
 
-def load_metrics(step: str | None = None) -> pd.DataFrame:
+def load_metrics(step: str | None = None, encoder: str | None = None) -> pd.DataFrame:
+    """All metric rows; optionally one step and one encoder (e.g. ``terramind_base``)."""
     files = sorted((RESULTS_ROOT / "metrics").glob("*.csv"))
     df = pd.concat([pd.read_csv(f, dtype={"step": str}) for f in files], ignore_index=True) if files else pd.DataFrame(columns=METRIC_COLUMNS)
-    return df if step is None else df[df["step"] == step]
+    if step is not None:
+        df = df[df["step"] == step]
+    return df if encoder is None else df[df["encoder"] == encoder]

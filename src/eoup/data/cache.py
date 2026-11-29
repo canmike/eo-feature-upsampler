@@ -20,9 +20,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from eoup.encoders.terramind import RUN_SUFFIX
 from eoup.paths import CACHE_ROOT
 
-PART1_CACHE = Path(os.environ.get("EOUP_PART1_CACHE", CACHE_ROOT / "part1"))  # override for smoke tests
+PART1_CACHE = Path(os.environ.get("EOUP_PART1_CACHE", CACHE_ROOT / f"part1{RUN_SUFFIX}"))  # override for smoke tests
 SAMPLED_PIXELS = 2048
 
 

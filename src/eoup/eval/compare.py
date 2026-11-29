@@ -1,6 +1,7 @@
 """Paired comparisons of two methods on the same validation chips, from per-chip counts.
 
-Run ids follow ``step_<step>_<method>_<task>_<subset>_s<seed>`` (``eoup.eval.records``).
+Run ids follow ``step_<step>_<method>_<task>_<subset>_s<seed>[_<encoder>]`` (``eoup.eval.records``);
+only runs of the current encoder (``EOUP_ENCODER``) are compared.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import pandas as pd
 
 from eoup.data.cache import subset_key
 from eoup.data.tasks import TASKS
+from eoup.encoders.terramind import RUN_SUFFIX
 from eoup.eval.bootstrap import paired_bootstrap
 from eoup.eval.metrics import RegScorer, SegScorer
 from eoup.paths import RESULTS_ROOT
@@ -23,7 +25,7 @@ def per_chip(method: str, task: str, subset: str, step: str | None = None) -> tu
     """Chip ids and counts (seeds, chips, K) of one method, task and subset; None if absent."""
     key = subset_key(subset)
     step_re = r"[\d_]+" if step is None else re.escape(step.replace(".", "_"))
-    pattern = re.compile(rf"^step_{step_re}_{re.escape(method)}_{task}_{key}_s\d+$")
+    pattern = re.compile(rf"^step_{step_re}_{re.escape(method)}_{task}_{key}_s\d+{RUN_SUFFIX}$")
     files = sorted(f for f in (RESULTS_ROOT / "per_chip").glob(f"step_*_{task}_{key}_s*.csv") if pattern.match(f.stem))
     if not files:
         return None

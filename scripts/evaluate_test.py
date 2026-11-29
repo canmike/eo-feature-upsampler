@@ -23,6 +23,7 @@ import torch
 
 from eoup.data.cache import WindowCache, subset_key
 from eoup.data.tasks import TASKS
+from eoup.encoders.terramind import RUN_SUFFIX
 from eoup.eval.head_runs import (filter_predictor, linear_predictor, load_linear_heads, primary_metric,
                                  train_and_evaluate, write_runs)
 from eoup.eval.heads import HeadConfig
@@ -45,7 +46,7 @@ def step_of(task: str, method: str) -> str:
 
 
 def filter_params(task: str, subset: str, family: str) -> tuple[float, float]:
-    rec = json.loads((RESULTS_ROOT / "runs" / f"step_1_11_{family}_{task}_{subset_key(subset)}_s0.json").read_text())
+    rec = json.loads((RESULTS_ROOT / "runs" / f"step_1_11_{family}_{task}_{subset_key(subset)}_s0{RUN_SUFFIX}.json").read_text())
     return rec["config"]["params"]["a"], rec["config"]["params"]["b"]
 
 

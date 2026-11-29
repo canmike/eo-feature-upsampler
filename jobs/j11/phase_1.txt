@@ -1,0 +1,6 @@
+# J11 smoke (Part 2b package C, TerraMind-base, EOUP_ENCODER=base): the four objective-A runs packed on one node for 300 steps (throughput, memory),
+# then base caching (HLS), released upsampler, our smoke run, one bilinear head (2 epochs).
+python scripts/train_upsampler.py configs/part2b/A_base.yaml --steps 300 --run-id smoke_A_base && python scripts/cache_inputs.py --task hlsburnscars --split train --num-workers 14 && python scripts/cache_inputs.py --task hlsburnscars --split val --num-workers 14 && python scripts/cache_upsampled.py --task hlsburnscars --method anyup_paper && python scripts/cache_upsampled.py --task hlsburnscars --method ours_smoke_A_base && python scripts/train_heads.py --task hlsburnscars --methods bilinear ours_smoke_A_base --no-post --epochs 2 --seeds 0 --step smoke
+python scripts/train_upsampler.py configs/part2b/C_base.yaml --steps 300 --run-id smoke_C_base
+python scripts/train_upsampler.py configs/part2b/V3_base.yaml --steps 300 --run-id smoke_V3_base
+python scripts/train_upsampler.py configs/part2b/S1_base.yaml --steps 300 --run-id smoke_S1_base

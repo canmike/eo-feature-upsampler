@@ -22,7 +22,7 @@ from torch.utils.data import DataLoader
 
 from eoup.baselines.trained import CHECKPOINTS, METHODS, build
 from eoup.data.terramesh_train import TerraMeshTiles
-from eoup.encoders.terramind import TerraMindEncoder
+from eoup.encoders.terramind import ENCODER, TerraMindEncoder
 from eoup.eval.records import RunRecord, sha256
 from eoup.paths import RESULTS_ROOT
 from eoup.upsamplers.objectives import Batch, sample_band_set
@@ -53,7 +53,7 @@ def main() -> None:
     p.add_argument("--steps", type=int, help="default: the method's own")
     p.add_argument("--time-limit-min", type=float, default=RUN_A_MINUTES)
     p.add_argument("--run-id")
-    p.add_argument("--encoder", default="tiny", choices=["tiny", "base"])
+    p.add_argument("--encoder", default=ENCODER, choices=["tiny", "base"])
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--num-workers", type=int, default=14)
     p.add_argument("--log-every", type=int, default=100)

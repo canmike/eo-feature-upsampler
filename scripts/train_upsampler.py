@@ -1,4 +1,5 @@
-"""Part 2 training (steps 2.3-2.6): one upsampler run for frozen TerraMind-tiny.
+"""Part 2 training (steps 2.3-2.6): one upsampler run for frozen TerraMind
+(tiny; base with EOUP_ENCODER=base, Part 2b package C).
 
     python scripts/train_upsampler.py configs/part2/B.yaml [--steps N] [--limit 64]
                                       [--time-limit-min M] [--run-id NAME] [--step 2.3]
@@ -21,7 +22,8 @@ from torch.utils.data import DataLoader
 
 from eoup.data.terramesh import read_samples
 from eoup.data.terramesh_train import TerraMeshTiles
-from eoup.encoders.terramind import TerraMindEncoder
+from eoup.data.terramesh_train import SUBSETS
+from eoup.encoders.terramind import ENCODER, ENCODER_NAME, TerraMindEncoder
 from eoup.eval.records import RunRecord, sha256
 from eoup.paths import CHECKPOINT_ROOT, RESULTS_ROOT, WEIGHTS_ROOT
 from eoup.upsamplers.model import EOUpsampler
@@ -32,10 +34,10 @@ ANYUP_WEIGHTS = WEIGHTS_ROOT / "torch" / "hub" / "checkpoints" / "anyup_multi_ba
 N_HELDOUT = 64
 
 
-def heldout_batches(need_s2: bool, batch: int) -> list[dict[str, torch.Tensor]]:
-    """64 TerraMesh validation tiles (not used for training), subsets assigned in turn."""
+def heldout_batches(allowed: tuple[int, ...], batch: int) -> list[dict[str, torch.Tensor]]:
+    """64 TerraMesh validation tiles (not used for training), the allowed subsets assigned in turn."""
     samples = read_samples(["S2L2A", "S1GRD"], limit=N_HELDOUT)
-    subsets = [1 + i % 2 if need_s2 else i % 3 for i in range(len(samples))]
+    subsets = [allowed[i % len(allowed)] for i in range(len(samples))]
     out = []
     for i in range(0, len(samples), batch):
         chunk = samples[i:i + batch]
@@ -84,7 +86,8 @@ def main() -> None:
     gen = torch.Generator().manual_seed(cfg["seed"])
     torch.backends.cuda.matmul.allow_tf32 = True
 
-    tm = TerraMindEncoder("tiny", modalities=("S2L2A", "S1GRD")).to(device)
+    cfg["encoder"] = ENCODER
+    tm = TerraMindEncoder(ENCODER, modalities=("S2L2A", "S1GRD")).to(device)
     model = EOUpsampler(cfg["variant"])
     if cfg["init"] == "anyup_multi":
         model.init_from_anyup(torch.load(ANYUP_WEIGHTS, map_location="cpu"))
@@ -92,15 +95,16 @@ def main() -> None:
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"], betas=(0.9, 0.999))
     objective = OBJECTIVES[cfg["objective"]]
     need_s2 = cfg["variant"] == "V3"
-    data = TerraMeshTiles(seed=cfg["seed"], need_s2=need_s2, limit=cfg.get("limit"))
+    only = tuple(SUBSETS.index(s) for s in cfg["subsets"]) if cfg.get("subsets") else None
+    data = TerraMeshTiles(seed=cfg["seed"], need_s2=need_s2, limit=cfg.get("limit"), subsets=only)
     loader = DataLoader(data, batch_size=cfg["batch_size"], num_workers=cfg["num_workers"], pin_memory=True,
                         persistent_workers=True, prefetch_factor=4)
-    heldout = heldout_batches(need_s2, 8)
+    heldout = heldout_batches(only or ((1, 2) if need_s2 else (0, 1, 2)), 8)
     ckpt_dir = CHECKPOINT_ROOT / "part2" / run_id
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     log_path = RESULTS_ROOT / "train_logs" / f"{run_id}.csv"
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    record = RunRecord(run_id=run_id, step=cfg["step"], method=f"ours_{run_id}", encoder="terramind_tiny",
+    record = RunRecord(run_id=run_id, step=cfg["step"], method=f"ours_{run_id}", encoder=ENCODER_NAME,
                        config=cfg, seed=cfg["seed"])
 
     def save(step: int, name: str) -> None:

@@ -40,17 +40,18 @@ def decode_tile(s2_blob: bytes, s1_blob: bytes) -> dict[str, np.ndarray]:
             "s2_ok": ~np.isin(np.asarray(g2["cloud_mask"][...]).squeeze(), S2_INVALID)}
 
 
-def allowed_subsets(row: pd.Series, need_s2: bool) -> list[int]:
+def allowed_subsets(row: pd.Series, need_s2: bool, only: tuple[int, ...] | None = None) -> list[int]:
     ok = [row.s1_ok, row.s2_ok, row.s1s2_ok]
-    return [i for i in range(3) if ok[i] and (not need_s2 or i > 0)]
+    return [i for i in range(3) if ok[i] and (not need_s2 or i > 0) and (only is None or i in only)]
 
 
 class TerraMeshTiles(IterableDataset):
     """Endless stream of training tiles. ``need_s2``: only subsets containing S2 (V3).
+    ``subsets``: only these subsets (indices into ``SUBSETS``; Part 2b's S1-only run).
     ``limit``: use only the first ``limit`` tiles of the manifest (step 2.3 overfit test)."""
 
     def __init__(self, seed: int = 0, need_s2: bool = False, limit: int | None = None,
-                 root: Path = TRAIN_ROOT):
+                 root: Path = TRAIN_ROOT, subsets: tuple[int, ...] | None = None):
         manifest = pd.read_parquet(root / "manifest.parquet")
         if limit is not None:
             manifest = manifest.iloc[:limit]
@@ -58,7 +59,7 @@ class TerraMeshTiles(IterableDataset):
         self.shards = sorted((root / "shards").glob("train_*.tar"))
         if limit is not None:
             self.shards = [root / "shards" / f"train_{p:03d}.tar" for p in sorted(manifest.part.unique())]
-        self.seed, self.need_s2 = seed, need_s2
+        self.seed, self.need_s2, self.only = seed, need_s2, subsets
 
     def _members(self, shard: Path) -> dict[str, dict[str, tarfile.TarInfo]]:
         out: dict[str, dict[str, tarfile.TarInfo]] = {}
@@ -79,7 +80,7 @@ class TerraMeshTiles(IterableDataset):
                 members = self._members(Path(shard))
                 with open(shard, "rb") as f:
                     for name in rng.permutation(sorted(members)):
-                        subsets = allowed_subsets(self.rows[name], self.need_s2)
+                        subsets = allowed_subsets(self.rows[name], self.need_s2, self.only)
                         if not subsets:
                             continue
                         blobs = {}
