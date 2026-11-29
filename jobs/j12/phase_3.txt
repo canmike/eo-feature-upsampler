@@ -1,0 +1,6 @@
+# J12 phase 3: linear heads on validation for every method (+ filters, 1.8) and the four base runs.
+python scripts/train_heads.py --task biomassters && python scripts/train_heads.py --task biomassters --methods ours_A_base ours_C_base ours_V3_base ours_S1_base --no-post --step 2b.C
+python scripts/train_heads.py --task sen1floods11 && python scripts/train_heads.py --task sen1floods11 --methods ours_A_base ours_C_base ours_V3_base ours_S1_base --no-post --step 2b.C
+python scripts/train_heads.py --task mados && python scripts/train_heads.py --task mados --methods ours_A_base ours_C_base ours_V3_base ours_S1_base --no-post --step 2b.C
+python scripts/train_heads.py --task hlsburnscars && python scripts/train_heads.py --task hlsburnscars --methods ours_A_base ours_C_base ours_V3_base ours_S1_base --no-post --step 2b.C
+python scripts/train_heads.py --task ai4smallfarms && python scripts/train_heads.py --task ai4smallfarms --methods ours_A_base ours_C_base ours_V3_base ours_S1_base --no-post --step 2b.C
