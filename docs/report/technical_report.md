@@ -138,10 +138,27 @@ TerraMind-B + UPerNet, scored on validation, against published TerraMind-B score
 
 ### 3.4 Released upsamplers, filters and raw bands (steps 1.10–1.14)
 
-- **Released upsamplers help only a little:** E0 adds +1.1 to +1.4 mIoU on Sen1Floods11 S2 and lowers BioMassters RMSE by ~4 Mg/ha. On MADOS, NAF is best (+4.3).
-- **They do use the image:** with another chip's guidance image, they score *below* bilinear.
-- **Boundary F1 separates upsamplers far better than mIoU:** on Sen1Floods11 S2, bilinear scores 25 BF1 and Upsample Anything 47.
-- **Raw-band concatenation is strong:** +2.8 / +4.3 mIoU on Sen1Floods11 S2 / S1+S2 with a linear head, and +5 to +23 mIoU with a small convolutional head.
+Gain over bilinear upsampling, on validation (linear heads unless stated; 3 seeds). mIoU points for segmentation; RMSE change in Mg/ha for BioMassters, where negative is better. The last column is boundary F1 on Sen1Floods11 S2 (bilinear: 25.2).
+
+| Method | Sen1Floods11 S2 | Sen1Floods11 S1+S2 | MADOS | HLS | BioMassters S2 (RMSE) | BioMassters S1+S2 (RMSE) | BF1, Sen1Floods11 S2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guided filter | +0.66 | +0.64 | +0.64 | +0.50 | −1.97 | −1.91 | 29.9 |
+| Joint bilateral (JBU) | +0.82 | +0.82 | +1.90 | +0.68 | −4.67 | −4.56 | 38.1 |
+| E0: AnyUp (paper) | +1.44 | +1.34 | +1.84 | +0.48 | −4.02 | −3.84 | 43.5 |
+| E0: AnyUp (multi) | +1.10 | +1.13 | +2.58 | +0.38 | −4.03 | −3.91 | 41.2 |
+| NAF | +1.12 | +1.03 | **+4.28** | +0.35 | −3.94 | −3.91 | 36.3 |
+| Upsample Anything | +0.98 | +0.99 | −3.29 | — | — | — | 47.1 |
+| Raw-band concat (linear) | +2.75 | +4.30 | +0.21 | +0.64 | −5.36 | −5.48 | 39.6 |
+| Raw-band concat (conv head) | **+9.96** | **+9.09** | **+23.22** | **+8.87** | **−13.21** | **−14.45** | **75.7** |
+| *Control: AnyUp (paper), random guidance* | *−1.69* | — | *−2.91* | *−0.77* | *+1.72* | — | *26.5* |
+| *Control: AnyUp (multi), random guidance* | *−1.92* | — | *−3.92* | *−0.72* | *+1.95* | — | *24.8* |
+
+"—" = not run: Upsample Anything ran on the primary segmentation tasks only (D23), and the controls ran on the S2 subset only. Full tables with 95% intervals: `results/g0/`.
+
+- **Released upsamplers help only a little.** E0 adds +1.1 to +1.4 mIoU on Sen1Floods11 S2 and lowers BioMassters RMSE by about 4 Mg/ha. On MADOS, NAF is best among the feature upsamplers (+4.3). Upsample Anything hurts on MADOS, whose RGB guidance is nearly black.
+- **They do use the image.** With another chip's guidance image (the control rows), they score *below* bilinear.
+- **Boundary F1 separates upsamplers far better than mIoU.** On Sen1Floods11 S2, the mIoU gains differ by less than 0.5, but boundary F1 ranges from 36 to 47 against bilinear's 25.
+- **Raw-band concatenation is strong.** With a linear head it beats every feature upsampler on Sen1Floods11 and BioMassters. With a small convolutional head it gains +9 to +23 mIoU.
 
 ### 3.5 Gate G0 (approved 2026-11-24; `docs/gates/G0.md`)
 
