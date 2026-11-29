@@ -35,8 +35,9 @@ METHOD_STEP = {
     "anyup_paper": "1.10", "anyup_multi": "1.10", "anyup_paper_ctrl": "1.10", "anyup_multi_ctrl": "1.10",
     "rawcat_linear": "1.12", "rawcat_conv": "1.12",
     "naf": "1.13", "ua": "1.13",
+    "jafar": "2.7", "featup": "2.7", "uplift": "2.7",
 }
-CACHED = ("anyup_paper", "anyup_multi", "anyup_paper_ctrl", "anyup_multi_ctrl", "naf", "ua")
+CACHED = ("anyup_paper", "anyup_multi", "anyup_paper_ctrl", "anyup_multi_ctrl", "naf", "ua", "jafar", "featup", "uplift")
 GUIDED_GRID = [(r, eps) for r in (2, 4, 8, 16) for eps in (1e-4, 1e-3, 1e-2, 1e-1)]
 JBU_GRID = [(ss, sr) for ss in (0.5, 1.0, 2.0) for sr in (0.05, 0.1, 0.2, 0.4)]
 

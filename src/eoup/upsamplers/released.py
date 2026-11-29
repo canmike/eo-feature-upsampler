@@ -24,22 +24,27 @@ from eoup.paths import THIRD_PARTY, WEIGHTS_ROOT
 CHECKPOINTS = WEIGHTS_ROOT / "torch" / "hub" / "checkpoints"
 
 
+def _owned(name: str, packages: tuple[str, ...]) -> bool:
+    return any(name == p or name.startswith(p + ".") for p in packages)
+
+
 @contextmanager
-def _repo_on_path(repo: Path):
-    """Import modules of a repo whose top-level package is ``src``, isolated from others."""
-    stale = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "src" or k.startswith("src.")}
+def _repo_on_path(repo: Path, packages: tuple[str, ...] = ("src",)):
+    """Import modules of a repo whose top-level packages (``src``, ``utils``, ...) have generic
+    names, isolated from other repos with the same names."""
+    stale = {k: sys.modules.pop(k) for k in list(sys.modules) if _owned(k, packages)}
     sys.path.insert(0, str(repo))
     try:
         yield
     finally:
         sys.path.remove(str(repo))
-        for k in [k for k in sys.modules if k == "src" or k.startswith("src.")]:
+        for k in [k for k in sys.modules if _owned(k, packages)]:
             sys.modules.pop(k)
         sys.modules.update(stale)
 
 
-def _import_from_repo(repo: Path, module: str):
-    with _repo_on_path(repo):
+def _import_from_repo(repo: Path, module: str, packages: tuple[str, ...] = ("src",)):
+    with _repo_on_path(repo, packages):
         return importlib.import_module(module)
 
 

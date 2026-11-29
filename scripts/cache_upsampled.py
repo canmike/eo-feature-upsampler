@@ -3,6 +3,7 @@
   --method anyup_paper | anyup_multi | naf        train split: upsampled features at the
                                                   sampled pixels, for every subset with S2
   --method anyup_paper_ctrl | anyup_multi_ctrl    same, guidance = RGB of another chip (S2 only)
+  --method jafar | featup | uplift                 trained literature upsamplers (step 2.7), same
   --method ua_fit --shard k --num-shards n        Upsample Anything kernels for train+val
                                                   windows, one file per shard
   --method ua                                     train split: UA features at sampled pixels
@@ -21,6 +22,7 @@ import time
 import numpy as np
 import torch
 
+from eoup.baselines.trained import is_trained_method, load_trained
 from eoup.data.cache import WindowCache, subset_key
 from eoup.data.rgb import imagenet_normalize
 from eoup.data.tasks import TASKS
@@ -53,6 +55,8 @@ def run_guided(task: str, method: str, batch: int) -> None:
         model = AnyUpUpsampler(base.split("_")[1]).cuda()
     elif base == "naf":
         model = NAFUpsampler().cuda()
+    elif is_trained_method(base):
+        model = load_trained(base).cuda()
     else:
         ua = UpsampleAnything()
         params = cache.ua_params()

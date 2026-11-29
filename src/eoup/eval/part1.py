@@ -17,6 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from eoup.data.cache import WindowCache, subset_key
+from eoup.baselines.trained import is_trained_method, load_trained
 from eoup.data.rgb import imagenet_normalize, s1_guidance
 from eoup.data.tasks import TASKS, TaskSpec
 from eoup.data.windows import WINDOW, WindowMerger
@@ -227,6 +228,8 @@ class FeatureSource:
             self.params = val.ua_params()
         elif base.startswith("ours_"):
             self.model = load_upsampler(base.removeprefix("ours_")).to(DEVICE)
+        elif is_trained_method(base):
+            self.model = load_trained(base).to(DEVICE)
 
     def __call__(self, rows: np.ndarray) -> torch.Tensor:
         feats = torch.from_numpy(self.val.feats[self.subset][rows].astype(np.float32)).to(DEVICE)

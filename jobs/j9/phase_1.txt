@@ -1,0 +1,4 @@
+# J9 smoke (Part 2b package A): 300 training steps per method (throughput, memory, loss moves), then the evaluation path (train-split cache, HLS).
+python scripts/train_literature.py --method featup --steps 300 --log-every 50 && python scripts/cache_upsampled.py --task hlsburnscars --method featup
+python scripts/train_literature.py --method uplift --steps 300 --log-every 50 && python scripts/cache_upsampled.py --task hlsburnscars --method uplift
+python scripts/train_literature.py --method jafar --steps 300 --log-every 50 && python scripts/cache_upsampled.py --task hlsburnscars --method jafar
