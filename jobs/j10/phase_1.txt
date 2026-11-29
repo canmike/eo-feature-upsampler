@@ -3,12 +3,12 @@
 python scripts/train_literature.py --method featup
 python scripts/train_literature.py --method jafar
 python scripts/train_literature.py --method uplift
-python scripts/cache_inputs.py --task cashew --split train --num-workers 14 && python scripts/cache_inputs.py --task cashew --split val --num-workers 14 && touch cache/part1/cashew/.inputs_done && python scripts/cache_inputs.py --task sacrop --split train --num-workers 14 && python scripts/cache_inputs.py --task sacrop --split val --num-workers 14 && touch cache/part1/sacrop/.inputs_done && python scripts/step_1_7_resolution_ceiling.py --tasks cashew sacrop
-until [ -e cache/part1/cashew/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task cashew --method ua_fit --shard 0 --num-shards 2
-until [ -e cache/part1/cashew/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task cashew --method ua_fit --shard 1 --num-shards 2
-until [ -e cache/part1/sacrop/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 0 --num-shards 4
-until [ -e cache/part1/sacrop/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 1 --num-shards 4
-until [ -e cache/part1/sacrop/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 2 --num-shards 4
-until [ -e cache/part1/sacrop/.inputs_done ]; do sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 3 --num-shards 4
-until [ -e cache/part1/cashew/.inputs_done ]; do sleep 30; done; for m in anyup_paper anyup_multi naf ours_A; do python scripts/cache_upsampled.py --task cashew --method $m || exit 1; done
-until [ -e cache/part1/sacrop/.inputs_done ]; do sleep 30; done; for m in anyup_paper anyup_multi naf ours_A; do python scripts/cache_upsampled.py --task sacrop --method $m || exit 1; done
+mkdir -p cache/part1/cashew cache/part1/sacrop && rm -f cache/part1/*/.inputs_done cache/part1/*/.inputs_failed && { python scripts/cache_inputs.py --task cashew --split train --num-workers 14 && python scripts/cache_inputs.py --task cashew --split val --num-workers 14 && touch cache/part1/cashew/.inputs_done && python scripts/cache_inputs.py --task sacrop --split train --num-workers 14 && python scripts/cache_inputs.py --task sacrop --split val --num-workers 14 && touch cache/part1/sacrop/.inputs_done && python scripts/step_1_7_resolution_ceiling.py --tasks cashew sacrop; } || { touch cache/part1/cashew/.inputs_failed cache/part1/sacrop/.inputs_failed; exit 1; }
+until [ -e cache/part1/cashew/.inputs_done ]; do [ -e cache/part1/cashew/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task cashew --method ua_fit --shard 0 --num-shards 2
+until [ -e cache/part1/cashew/.inputs_done ]; do [ -e cache/part1/cashew/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task cashew --method ua_fit --shard 1 --num-shards 2
+until [ -e cache/part1/sacrop/.inputs_done ]; do [ -e cache/part1/sacrop/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 0 --num-shards 4
+until [ -e cache/part1/sacrop/.inputs_done ]; do [ -e cache/part1/sacrop/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 1 --num-shards 4
+until [ -e cache/part1/sacrop/.inputs_done ]; do [ -e cache/part1/sacrop/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 2 --num-shards 4
+until [ -e cache/part1/sacrop/.inputs_done ]; do [ -e cache/part1/sacrop/.inputs_failed ] && exit 1; sleep 30; done; python scripts/cache_upsampled.py --task sacrop --method ua_fit --shard 3 --num-shards 4
+until [ -e cache/part1/cashew/.inputs_done ]; do [ -e cache/part1/cashew/.inputs_failed ] && exit 1; sleep 30; done; for m in anyup_paper anyup_multi naf ours_A; do python scripts/cache_upsampled.py --task cashew --method $m || exit 1; done
+until [ -e cache/part1/sacrop/.inputs_done ]; do [ -e cache/part1/sacrop/.inputs_failed ] && exit 1; sleep 30; done; for m in anyup_paper anyup_multi naf ours_A; do python scripts/cache_upsampled.py --task sacrop --method $m || exit 1; done
