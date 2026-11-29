@@ -1,0 +1,9 @@
+# J10 phase 2: trained literature upsamplers at the sampled training pixels of every task, then linear heads (validation).
+# New tasks: every method + filters (1.8, 1.11) + our run A; Part 1 tasks: only the three new methods.
+python scripts/cache_upsampled.py --task sacrop --method ua && for m in jafar featup uplift; do python scripts/cache_upsampled.py --task sacrop --method $m || exit 1; done && python scripts/train_heads.py --task sacrop && python scripts/train_heads.py --task sacrop --methods ours_A --no-post --step 2b
+python scripts/cache_upsampled.py --task cashew --method ua && for m in jafar featup uplift; do python scripts/cache_upsampled.py --task cashew --method $m || exit 1; done && python scripts/train_heads.py --task cashew && python scripts/train_heads.py --task cashew --methods ours_A --no-post --step 2b
+for m in jafar featup uplift; do python scripts/cache_upsampled.py --task biomassters --method $m || exit 1; done && python scripts/train_heads.py --task biomassters --methods jafar featup uplift --no-post
+for m in jafar featup uplift; do python scripts/cache_upsampled.py --task sen1floods11 --method $m || exit 1; done && python scripts/train_heads.py --task sen1floods11 --methods jafar featup uplift --no-post
+for m in jafar featup uplift; do python scripts/cache_upsampled.py --task mados --method $m || exit 1; done && python scripts/train_heads.py --task mados --methods jafar featup uplift --no-post
+for m in jafar featup uplift; do python scripts/cache_upsampled.py --task hlsburnscars --method $m || exit 1; done && python scripts/train_heads.py --task hlsburnscars --methods jafar featup uplift --no-post
+for m in jafar featup uplift; do python scripts/cache_upsampled.py --task ai4smallfarms --method $m || exit 1; done && python scripts/train_heads.py --task ai4smallfarms --methods jafar featup uplift --no-post

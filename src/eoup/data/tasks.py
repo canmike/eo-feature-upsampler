@@ -40,6 +40,7 @@ class TaskSpec:
     gsd_m: int
     subsets: tuple[str, ...] = field(default=("S2",))
     pangaea_overrides: tuple[tuple[str, object], ...] = ()  # applied to PANGAEA's dataset config
+    geobench: str | None = None  # GEO-Bench dataset name: read by eoup.data.geobench instead of PANGAEA
 
     @property
     def classes(self) -> int:
@@ -78,6 +79,18 @@ TASKS: dict[str, TaskSpec] = {
         s2_scale=1.0, s1_modality="S1GRD", s1_channels=(0, 1),  # ascending VV, VH
         gsd_m=10, subsets=("S1", "S2", "S1+S2"),
         pangaea_overrides=(("multi_temporal", 1),),  # single date: PANGAEA's temp=6 (March)
+    ),
+    # GEO-Bench (Part 2b, D42): no-data class ignored, B8A of m-cashew-plant dropped (copy of B8)
+    "cashew": TaskSpec(
+        name="cashew", kind="segmentation", num_classes=5, ignore_index=-1, main_class=None,
+        s2_modality="S2L2A", s2_bands=("B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B11", "B12"),
+        s2_channels=(), s2_scale=1.0, s1_modality=None, s1_channels=(), gsd_m=10, geobench="m-cashew-plant",
+    ),
+    "sacrop": TaskSpec(
+        name="sacrop", kind="segmentation", num_classes=9, ignore_index=-1, main_class=None,
+        s2_modality="S2L2A",
+        s2_bands=("B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B9", "B11", "B12"),
+        s2_channels=(), s2_scale=1e4 / 255, s1_modality=None, s1_channels=(), gsd_m=10, geobench="m-SA-crop-type",
     ),
 }
 
@@ -118,7 +131,11 @@ class TaskData:
             raise PermissionError("Test split is locked before G2/G3 (pass allow_test=True).")
         self.spec = TASKS[task]
         self.split = split
-        self._ds = _pangaea_dataset(self.spec, split)
+        if self.spec.geobench:
+            from eoup.data.geobench import GeoBenchSplit
+            self._ds = GeoBenchSplit(self.spec.geobench, split, self.spec.s2_bands)
+        else:
+            self._ds = _pangaea_dataset(self.spec, split)
 
     def __len__(self) -> int:
         return len(self._ds)
@@ -127,6 +144,9 @@ class TaskData:
         return f"{self.spec.name}/{self.split}/{index:05d}"
 
     def __getitem__(self, index: int) -> Chip:
+        if self.spec.geobench:
+            s2, label = self._ds[index]
+            return Chip(chip_id=self.chip_id(index), label=label, s2=s2 * self.spec.s2_scale, s1=None)
         sample = self._ds[index]
         image = sample["image"]
         spec = self.spec

@@ -13,6 +13,8 @@ its own modalities and standardized with its pretraining statistics (D6).
 | MADOS | Zenodo 10664073 | 5.7 GB, 56,063 files | 1,433 / 642 / 728 | 240² | S2 B1–B8A, B11, B12; ACOLITE Rayleigh-corrected reflectance (`rhorc`, 0–1), × 1e4 | S2L2A (approximate: rhorc is neither L1C nor L2A) | — | no (placeholder transform) |
 | HLS Burn Scars | Hugging Face `ibm-nasa-geospatial/hls_burn_scars` | 5.2 GB | 486 / 54 / 264 | 512² at 30 m | HLS B2, B3, B4, B8A, B11, B12 (reflectance 0–1), × 1e4 | S2L2A | — | yes (UTM) |
 | BioMassters | Hugging Face `nascetti-a/BioMassters`, March only (D14) | 30 GB, 33,881 files | 7,820 / 869 / 2,773 (D15) | 256² | S2 L2A B2–B12 without B1/B9 (DN; CLP band dropped); S1 ascending VV, VH (dB) | S2L2A + S1GRD | assumed GRD (not documented; flat terrain) | no |
+| m-cashew-plant (GEO-Bench, Part 2b) | Hugging Face `recursix/geo-bench-1.0`, `segmentation_v1.0/m-cashew-plant.zip`, read in place (D42) | 1.3 GB, 1 file | 1,350 / 400 / 50 | 256² | S2 B1–B12 without B10 (reflectance × 1e4, one date 2019-11-15); B8A dropped (copy of B8 in the source) | S2L2A | — | yes (UTM 31N) |
+| m-SA-crop-type (GEO-Bench, Part 2b) | same, `m-SA-crop-type.zip` (D42) | 1.4 GB, 1 file | 3,000 / 1,000 / 1,000 | 256² | S2 B1–B12 without B10, stored as 8-bit reflectance × 255 (inferred, D42), × 1e4/255 | S2L2A | — | yes (UTM 34N) |
 
 Notes:
 - **Labels.** Sen1Floods11, HLS: −1 = no data (ignored). MADOS: 0 = unlabelled → −1 after
@@ -29,6 +31,14 @@ Notes:
   released upsamplers little contrast. Figure: `results/figures/step_1_9_rgb.png`.
 - **Resizing.** No dataset is resized. Chips smaller than 224 px along an axis would be padded
   (labels with the ignore index); none of the Part 1 datasets needs it.
+
+**GEO-Bench labels (D42).** Class 0 ("no data") is ignored in both datasets, and so is m-cashew-plant's
+"uncertain" (class 6, absent from the files we checked). The other classes are renumbered from 0:
+- m-cashew-plant: well-managed plantation, poorly-managed plantation, non-plantation, residential,
+  background (5 classes; 4.9% of pixels ignored);
+- m-SA-crop-type: Lucerne/Medics, planted pastures, fallow, wine grapes, weeds, small grain grazing,
+  wheat, canola, rooibos (9 classes; 42% of pixels ignored).
+GEO-Bench's own scores count class 0 as a class, so our mIoU is not comparable to GEO-Bench's leaderboard.
 
 ## Training-data overlap (step 1.2)
 

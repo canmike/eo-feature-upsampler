@@ -1,0 +1,6 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+uplift,2.7,uplift,terramind_tiny,terramesh,train,mixed,0,steps,300.0
+uplift,2.7,uplift,terramind_tiny,terramesh,train,mixed,0,train_loss_last100,0.2527472022175789
+uplift,2.7,uplift,terramind_tiny,terramesh,train,mixed,0,it_per_s,9.06802643477551
+uplift,2.7,uplift,terramind_tiny,terramesh,train,mixed,0,norm_ratio,0.9782491326332092
+uplift,2.7,uplift,terramind_tiny,terramesh,train,mixed,0,finite,1.0
