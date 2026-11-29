@@ -1,0 +1,28 @@
+{
+  "run_id": "step_1_7_cashew",
+  "step": "1.7",
+  "method": "patch_label_bilinear",
+  "encoder": "none",
+  "seed": null,
+  "config": {
+    "task": "cashew",
+    "split": "val",
+    "patch": 16
+  },
+  "git": {
+    "commit": "65ce5e946dd9987f0aa3ad6d01006b8ceba17f2c",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-29T23:27:02",
+  "end": "2026-11-29T23:27:17",
+  "wall_seconds": 14.88489317893982,
+  "host": "jrc0916",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}
