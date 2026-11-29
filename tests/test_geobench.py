@@ -31,3 +31,12 @@ def test_no_data_is_ignored():
 def test_test_split_locked():
     with pytest.raises(PermissionError):
         TaskData("cashew", "test")
+
+
+def test_dataloader_workers():
+    """Forked workers read the zip concurrently (each must open its own handle)."""
+    from torch.utils.data import DataLoader
+    data = TaskData("cashew", "train")
+    data[0]                                              # parent opens its handle first, as cache_inputs does
+    loader = DataLoader(range(32), batch_size=None, num_workers=4, collate_fn=lambda i: data[i].label.shape)
+    assert all(shape == (256, 256) for shape in loader)

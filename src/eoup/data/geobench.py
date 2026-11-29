@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import zipfile
-from functools import cached_property
 
 import h5py
 import numpy as np
@@ -52,14 +52,15 @@ class GeoBenchSplit:
             lut[src] = dst
         self._lut = lut
 
-    @cached_property
-    def _zip(self) -> zipfile.ZipFile:          # opened lazily, once per DataLoader worker
-        return zipfile.ZipFile(self.path)
+    @property
+    def _zip(self) -> zipfile.ZipFile:
+        """One handle per process: forked DataLoader workers must not share the parent's file offset."""
+        if getattr(self, "_zip_pid", None) != os.getpid():
+            self._zip_handle, self._zip_pid = zipfile.ZipFile(self.path), os.getpid()
+        return self._zip_handle
 
     def __getstate__(self):
-        state = self.__dict__.copy()
-        state.pop("_zip", None)
-        return state
+        return {k: v for k, v in self.__dict__.items() if k not in ("_zip_handle", "_zip_pid")}
 
     def __len__(self) -> int:
         return len(self.names)
