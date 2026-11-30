@@ -13,9 +13,8 @@ import torch
 import yaml
 from pangaea.encoders.base import Encoder
 
-from eoup.data.tasks import TASKS
+from eoup.data.tasks import TASKS, pangaea_dataset_config
 from eoup.encoders.terramind import EMBED_DIM, TerraMindEncoder
-from eoup.paths import PANGAEA_ROOT
 
 
 class TerraMindPangaea(Encoder):
@@ -24,7 +23,7 @@ class TerraMindPangaea(Encoder):
     def __init__(self, size: str, task: str, subset: str, output_layers: list[int],
                  input_size: int = 224, **_: object):
         spec = TASKS[task]
-        data_bands = yaml.safe_load((PANGAEA_ROOT / "configs" / "dataset" / f"{task}.yaml").read_text())["bands"]
+        data_bands = yaml.safe_load(pangaea_dataset_config(task).read_text())["bands"]
         input_bands: dict[str, list[str]] = {}
         if "S2" in subset:
             input_bands["optical"] = list(spec.s2_bands)

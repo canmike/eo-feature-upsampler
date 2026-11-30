@@ -1,0 +1,7 @@
+# J14 (Part 2b B): GEO-Bench decoder references (step 1.14 analogue, 1 seed, selected on validation; scored on test in the A+B test job),
+# and the GEO-Bench test-split caches and Upsample Anything test fits (A+B test approved, D44; nothing is scored here).
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task sacrop --subset S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder unet --decoder unet --task sacrop --subset S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder terramind_tiny --decoder upernet --task cashew --subset S2
+python scripts/run_pangaea.py --num-workers 14 --step 1.14 --encoder unet --decoder unet --task cashew --subset S2
+python scripts/cache_inputs.py --task cashew --split test --allow-test --num-workers 14 && python scripts/cache_inputs.py --task sacrop --split test --allow-test --num-workers 14 && python scripts/cache_upsampled.py --task cashew --method ua_fit --splits test --allow-test && python scripts/cache_upsampled.py --task sacrop --method ua_fit --splits test --allow-test

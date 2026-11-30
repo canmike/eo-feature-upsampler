@@ -1,0 +1,103 @@
+# GEO-Bench m-SA-crop-type for PANGAEA (D42). Stats: GEO-Bench band_stats.json (raw stored values);
+# class distribution: every 10th training chip, no-data ignored.
+_target_: eoup.data.geobench_pangaea.GeoBenchPangaea
+dataset_name: m-SA-crop-type
+geobench: m-SA-crop-type
+root_path: ./data/geobench
+download_url: ''
+auto_download: false
+img_size: 256
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 9
+classes:
+- Lucerne/Medics
+- Planted pastures (perennial)
+- Fallow
+- Wine grapes
+- Weeds
+- Small grain grazing
+- Wheat
+- Canola
+- Rooibos
+distribution:
+- 0.12503
+- 0.12294
+- 0.07541
+- 0.08383
+- 0.09158
+- 0.14117
+- 0.23837
+- 0.04362
+- 0.07806
+bands:
+  optical:
+  - B1
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  - B8
+  - B8A
+  - B9
+  - B11
+  - B12
+data_mean:
+  optical:
+  - 12.74
+  - 16.527
+  - 26.636
+  - 36.697
+  - 46.389
+  - 58.281
+  - 63.576
+  - 68.184
+  - 69.143
+  - 69.905
+  - 83.627
+  - 65.768
+data_std:
+  optical:
+  - 7.493
+  - 9.33
+  - 12.675
+  - 19.422
+  - 19.487
+  - 19.959
+  - 21.538
+  - 23.051
+  - 22.33
+  - 21.878
+  - 28.144
+  - 27.235
+data_min:
+  optical:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+data_max:
+  optical:
+  - 173.0
+  - 255.0
+  - 255.0
+  - 255.0
+  - 243.0
+  - 255.0
+  - 255.0
+  - 255.0
+  - 233.0
+  - 252.0
+  - 255.0
+  - 255.0

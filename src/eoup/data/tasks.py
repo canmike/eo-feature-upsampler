@@ -16,7 +16,7 @@ import torch
 import yaml
 from hydra.utils import get_class
 
-from eoup.paths import DATA_ROOT, PANGAEA_ROOT
+from eoup.paths import DATA_ROOT, PANGAEA_ROOT, PROJECT_ROOT
 
 Split = Literal["train", "val", "test"]
 SUBSET_NAMES = ("S1", "S2", "S1+S2")
@@ -116,6 +116,12 @@ def _pangaea_dataset(spec: TaskSpec, split: Split):
     cfg["auto_download"] = False
     cfg.update(dict(spec.pangaea_overrides))
     return cls(split=split, **cfg)
+
+
+def pangaea_dataset_config(task: str) -> Path:
+    """PANGAEA dataset config of a task: ours (configs/pangaea/dataset, GEO-Bench) or PANGAEA's."""
+    ours = PROJECT_ROOT / "configs" / "pangaea" / "dataset" / f"{task}.yaml"
+    return ours if ours.exists() else PANGAEA_ROOT / "configs" / "dataset" / f"{task}.yaml"
 
 
 def dataset_root(name: str) -> Path:

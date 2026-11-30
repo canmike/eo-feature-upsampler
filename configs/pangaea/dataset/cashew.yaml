@@ -1,0 +1,90 @@
+# GEO-Bench m-cashew-plant for PANGAEA (D42). Stats: GEO-Bench band_stats.json (raw stored values);
+# class distribution: every 10th training chip, no-data ignored.
+_target_: eoup.data.geobench_pangaea.GeoBenchPangaea
+dataset_name: m-cashew-plant
+geobench: m-cashew-plant
+root_path: ./data/geobench
+download_url: ''
+auto_download: false
+img_size: 256
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 5
+classes:
+- well-managed plantation
+- poorly-managed plantation
+- non-plantation
+- residential
+- background
+distribution:
+- 0.13974
+- 0.29344
+- 0.12732
+- 0.03523
+- 0.40427
+bands:
+  optical:
+  - B1
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  - B8
+  - B9
+  - B11
+  - B12
+data_mean:
+  optical:
+  - 520.119
+  - 634.758
+  - 892.461
+  - 880.708
+  - 1380.641
+  - 2233.432
+  - 2549.38
+  - 2643.248
+  - 2852.875
+  - 2463.933
+  - 1600.921
+data_std:
+  optical:
+  - 204.202
+  - 227.253
+  - 222.325
+  - 350.472
+  - 280.644
+  - 373.752
+  - 449.924
+  - 414.65
+  - 413.898
+  - 494.974
+  - 514.423
+data_min:
+  optical:
+  - 104.0
+  - 146.0
+  - 333.0
+  - 226.0
+  - 471.0
+  - 522.0
+  - 618.0
+  - 515.0
+  - 1248.0
+  - 296.0
+  - 227.0
+data_max:
+  optical:
+  - 3849.0
+  - 4100.0
+  - 5036.0
+  - 4952.0
+  - 4318.0
+  - 4642.0
+  - 5291.0
+  - 5484.0
+  - 5305.0
+  - 5405.0
+  - 15200.0

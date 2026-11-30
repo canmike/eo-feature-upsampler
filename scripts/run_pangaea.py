@@ -23,7 +23,7 @@ from pathlib import Path
 
 import yaml
 
-from eoup.data.tasks import TASKS
+from eoup.data.tasks import TASKS, pangaea_dataset_config
 from eoup.eval.records import RunRecord
 from eoup.paths import CHECKPOINT_ROOT, DATA_ROOT, PANGAEA_ROOT, PROJECT_ROOT
 
@@ -51,7 +51,7 @@ def overrides(task: str, encoder: str, decoder: str, subset: str, seed: int, epo
     if task == "biomassters":  # single date (PANGAEA's temp=6, i.e. March)
         ov.append("dataset.multi_temporal=1")
     if encoder.startswith("terramind"):
-        data_bands = yaml.safe_load((PANGAEA_ROOT / "configs" / "dataset" / f"{task}.yaml").read_text())["bands"]
+        data_bands = yaml.safe_load(pangaea_dataset_config(task).read_text())["bands"]
         bands = {}
         if "S2" in subset:
             bands["optical"] = list(spec.s2_bands)
