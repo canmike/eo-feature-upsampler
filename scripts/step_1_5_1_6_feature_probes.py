@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from eoup.data.rgb import imagenet_normalize  # noqa: E402
 from eoup.data.terramesh import read_samples  # noqa: E402
-from eoup.encoders.terramind import TM_BANDS, TerraMindEncoder  # noqa: E402
+from eoup.encoders.terramind import ENCODER, ENCODER_NAME, RUN_SUFFIX, TM_BANDS, TerraMindEncoder  # noqa: E402
 from eoup.eval.records import RunRecord  # noqa: E402
 from eoup.paths import DATA_ROOT, RESULTS_ROOT  # noqa: E402
 
@@ -85,7 +85,7 @@ def shift_curve(encode, tiles: torch.Tensor, batch: int = 50) -> list[float]:
 
 
 def terramind_encoder(modality: str):
-    enc = TerraMindEncoder("tiny", modalities=(modality,)).cuda()
+    enc = TerraMindEncoder(ENCODER, modalities=(modality,)).cuda()
 
     def encode(x: torch.Tensor) -> torch.Tensor:
         with torch.autocast("cuda", dtype=AMP):
@@ -121,7 +121,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--n", type=int, default=500)
     args = p.parse_args()
-    record = RunRecord(run_id="step_1_5_1_6", step="1.5/1.6", method="feature_probe", encoder="terramind_tiny",
+    record = RunRecord(run_id=f"step_1_5_1_6{RUN_SUFFIX}", step="1.5/1.6", method="feature_probe", encoder=ENCODER_NAME,
                        config={"n": args.n, "shard": "ssl4eos12_shard_000001", "shifts": SHIFTS})
     samples = read_samples(["S2L2A", "S1GRD", "S1RTC"], limit=args.n)
     rows_15, rows_16 = [], []
@@ -131,9 +131,9 @@ def main() -> None:
         encode = terramind_encoder(modality)
         y0 = (tiles.shape[-2] - 224) // 2
         sim, low = magnification(encode, tiles[..., y0:y0 + 224, y0:y0 + 224], patch=16)
-        rows_15.append({"encoder": f"terramind_tiny/{modality}", "similarity": sim, "low": low})
+        rows_15.append({"encoder": f"{ENCODER_NAME}/{modality}", "similarity": sim, "low": low})
         curve = shift_curve(encode, tiles)
-        rows_16 += [{"encoder": f"terramind_tiny/{modality}", "shift_px": d, "s": s} for d, s in zip(SHIFTS, curve)]
+        rows_16 += [{"encoder": f"{ENCODER_NAME}/{modality}", "shift_px": d, "s": s} for d, s in zip(SHIFTS, curve)]
         print(modality, rows_15[-1], dict(zip(SHIFTS, np.round(curve, 4))), flush=True)
     sim, low = magnification(dinov2_encoder(), imagenette(args.n), patch=14)
     rows_15.append({"encoder": "dinov2_vits14/imagenette", "similarity": sim, "low": low})
@@ -149,8 +149,8 @@ def main() -> None:
     ratio = ((1 - ratio[8]) / (1 - ratio[16])).rename("r").reset_index()
     ratio["sub_patch_shifts_informative"] = ratio.r >= 0.1  # proposed threshold (plan step 1.6)
     RESULTS_ROOT.mkdir(exist_ok=True)
-    t15.to_csv(RESULTS_ROOT / "step_1_5.csv", index=False)
-    t16.merge(ratio, on="encoder").to_csv(RESULTS_ROOT / "step_1_6.csv", index=False)
+    t15.to_csv(RESULTS_ROOT / f"step_1_5{RUN_SUFFIX}.csv", index=False)
+    t16.merge(ratio, on="encoder").to_csv(RESULTS_ROOT / f"step_1_6{RUN_SUFFIX}.csv", index=False)
     for _, r in t15.iterrows():
         record.add_metrics("terramesh_val", "val", r.encoder, {"magnification_normalized": r.normalized,
                                                                "magnification_cosine": r.similarity, "random_pair_cosine": r.low})
@@ -165,7 +165,7 @@ def main() -> None:
     ax.legend()
     fig.tight_layout()
     (RESULTS_ROOT / "figures").mkdir(exist_ok=True)
-    fig.savefig(RESULTS_ROOT / "figures" / "step_1_6_shift_curve.png", dpi=150)
+    fig.savefig(RESULTS_ROOT / "figures" / f"step_1_6_shift_curve{RUN_SUFFIX}.png", dpi=150)
     record.finish()
     print(t15.to_string(index=False))
     print(ratio.to_string(index=False))

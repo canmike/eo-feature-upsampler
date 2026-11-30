@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,mIoU,78.76414775021317
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,accuracy,95.93462626564062
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,IoU_0,95.6473720303187
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,precision_0,96.18119229331931
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,recall_0,99.42307541102191
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,F1_0,97.77526888068458
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,IoU_1,61.88092347010765
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,precision_1,92.7171866454791
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,recall_1,65.04241772687774
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,F1_1,76.4523974086846
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,IoU_main,61.88092347010765
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,boundary_F1_1px,26.211632030968946
+step_1_11_jbu_hlsburnscars_S2_s0_base,1.11,jbu,terramind_base,hlsburnscars,val,S2,0,boundary_F1_2px,34.23522181659127

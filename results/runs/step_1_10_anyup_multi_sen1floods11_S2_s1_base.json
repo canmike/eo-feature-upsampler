@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_10_anyup_multi_sen1floods11_S2_s1_base",
+  "step": "1.10",
+  "method": "anyup_multi",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1008,
+    "val_chips": 89,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "6d197c092dae6717dcc73d3b3ea4b2cb082d7fbe",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T04:42:52",
+  "end": "2026-11-30T04:42:52",
+  "wall_seconds": 0.01851963996887207,
+  "host": "jrc0915",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 23.134158848
+  }
+}

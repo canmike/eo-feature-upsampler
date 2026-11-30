@@ -21,7 +21,7 @@ from eoup.data.cache import SAMPLED_PIXELS, WindowCache, subset_key
 from eoup.data.rgb import s2_rgb_uint8
 from eoup.data.tasks import TASKS, TaskData
 from eoup.data.windows import WINDOW, pad_to_window, window_grid
-from eoup.encoders.terramind import TerraMindEncoder
+from eoup.encoders.terramind import ENCODER, TerraMindEncoder
 
 SEED = 0
 AMP_DTYPE = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
@@ -76,7 +76,7 @@ def control_partners(chip_index: np.ndarray, has_s2: np.ndarray, rng: np.random.
 @torch.no_grad()
 def encode(encoder: TerraMindEncoder, spec, s2: np.ndarray | None, s1: np.ndarray | None,
            has_s2: np.ndarray, subset: str, batch: int = 64) -> np.ndarray:
-    """TerraMind-tiny last-layer features for one modality subset, (N, 192, 14, 14) float16.
+    """TerraMind last-layer features (EOUP_ENCODER) for one modality subset, (N, D, 14, 14) float16.
 
     Windows without S2 get S1-only features in S1+S2 and zeros in S2 (excluded there, D16).
     """
@@ -143,7 +143,7 @@ def main() -> None:
     del s2s, s1s
 
     has_s2 = df.has_s2.to_numpy()
-    encoder = TerraMindEncoder("tiny", modalities=tuple(m for m in (spec.s2_modality, spec.s1_modality) if m)).cuda()
+    encoder = TerraMindEncoder(ENCODER, modalities=tuple(m for m in (spec.s2_modality, spec.s1_modality) if m)).cuda()
     for subset in spec.subsets:
         cache.save(f"feats_{subset_key(subset)}", encode(encoder, spec, s2, s1, has_s2, subset))
         print(f"  features {subset} done ({time.time() - t0:.0f}s)", flush=True)

@@ -1,0 +1,5 @@
+# J12 phase 1 (Part 2b package C, EOUP_ENCODER=base): the four objective-A runs on TerraMind-base, one per GPU (60k steps, ~3.3 h at 5 it/s packed, J11).
+python scripts/train_upsampler.py configs/part2b/A_base.yaml
+python scripts/train_upsampler.py configs/part2b/C_base.yaml
+python scripts/train_upsampler.py configs/part2b/V3_base.yaml
+python scripts/train_upsampler.py configs/part2b/S1_base.yaml

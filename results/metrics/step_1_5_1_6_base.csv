@@ -1,0 +1,16 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S2L2A,,magnification_normalized,0.6279464725309376
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S2L2A,,magnification_cosine,0.8717212677001953
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S2L2A,,random_pair_cosine,0.6552143096923828
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1GRD,,magnification_normalized,-1.0071236626576037
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1GRD,,magnification_cosine,0.3609679043292999
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1GRD,,random_pair_cosine,0.6816179752349854
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1RTC,,magnification_normalized,-1.0000513298934977
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1RTC,,magnification_cosine,0.3764156997203827
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1RTC,,random_pair_cosine,0.6882158517837524
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,dinov2_vits14/imagenette,,magnification_normalized,0.7942194522296011
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,dinov2_vits14/imagenette,,magnification_cosine,0.8025981187820435
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,dinov2_vits14/imagenette,,random_pair_cosine,0.040716513991355896
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1GRD,,shift_ratio_r,0.7018446252249652
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S1RTC,,shift_ratio_r,0.7247253373815556
+step_1_5_1_6_base,1.5/1.6,feature_probe,terramind_base,terramesh_val,val,terramind_base/S2L2A,,shift_ratio_r,0.6673571966947041

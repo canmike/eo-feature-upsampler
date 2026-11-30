@@ -9,7 +9,9 @@ Writes results/g1/{gains,selection,g1_condition}.csv and results/g1/summary.md.
                  and against B (same objective and initialization), on the subsets with S2.
   g1_condition   the chosen run vs bilinear and both filters on every primary task and subset
 
-    python scripts/g1_summary.py
+    python scripts/g1_summary.py                        # TerraMind-tiny (G1)
+    EOUP_ENCODER=base python scripts/g1_summary.py      # TerraMind-base (Part 2b package C, G1-base):
+        runs A, C (step 2.5 order), V3 (step 2.6) and S1-only (vs the chosen run on S1 subsets)
 """
 
 from __future__ import annotations
@@ -18,12 +20,18 @@ import numpy as np
 import pandas as pd
 
 from eoup.data.tasks import TASKS
+from eoup.encoders.terramind import ENCODER, RUN_SUFFIX
 from eoup.eval.bootstrap import bootstrap_gains
 from eoup.eval.compare import compare, per_chip, scorer
 from eoup.paths import RESULTS_ROOT
 
-OUT = RESULTS_ROOT / "g1"
-RUNS = {"ours_A": "2.5", "ours_B": "2.5", "ours_C": "2.5", "ours_V3": "2.6"}
+OUT = RESULTS_ROOT / f"g1{RUN_SUFFIX}"
+if ENCODER == "tiny":
+    RUNS = {"ours_A": "2.5", "ours_B": "2.5", "ours_C": "2.5", "ours_V3": "2.6"}
+    ORDER, V3, V3_REFS = ["ours_A", "ours_B", "ours_C"], "ours_V3", ["ours_B"]
+else:
+    RUNS = {f"ours_{r}{RUN_SUFFIX}": "2b.C" for r in ("A", "C", "V3", "S1")}
+    ORDER, V3, V3_REFS = [f"ours_A{RUN_SUFFIX}", f"ours_C{RUN_SUFFIX}"], f"ours_V3{RUN_SUFFIX}", []
 BASELINES = ["bilinear", "guided_filter", "jbu", "rawcat_linear", "anyup_paper", "anyup_multi", "naf", "ua"]
 MIN_GAIN = {"sen1floods11": 1.2, "mados": 0.7, "biomassters": 5.0}          # G0 (D30)
 PRIMARY = [(t, s) for t in MIN_GAIN for s in TASKS[t].subsets]
@@ -77,12 +85,16 @@ def main() -> None:
     gains = pd.DataFrame(gains)
     gains.to_csv(OUT / "gains.csv", index=False)
 
-    sel_rows, chosen = select(["ours_A", "ours_B", "ours_C"], PRIMARY, "2.5")          # step 2.5 order
+    sel_rows, chosen = select(ORDER, PRIMARY, "2.5")                                   # step 2.5 order
     s2_pairs = [(t, s) for t, s in PRIMARY if "S2" in s]
     v3_rows = []
     if chosen:
-        for ref in dict.fromkeys([chosen, "ours_B"]):
-            rows, _ = select(["ours_V3", ref], s2_pairs, f"2.6 (V3 vs {ref})")         # V3 preferred
+        for ref in dict.fromkeys([chosen, *V3_REFS]):
+            rows, _ = select([V3, ref], s2_pairs, f"2.6 (V3 vs {ref})")                # V3 preferred
+            v3_rows += rows
+        if ENCODER != "tiny":                     # S1-only run vs the chosen run on the subsets with S1 only
+            s1 = f"ours_S1{RUN_SUFFIX}"
+            rows, _ = select([s1, chosen], [(t, s) for t, s in PRIMARY if s == "S1"], f"S1-only vs {chosen}")
             v3_rows += rows
     selection = pd.DataFrame(sel_rows + v3_rows)
     selection.to_csv(OUT / "selection.csv", index=False)

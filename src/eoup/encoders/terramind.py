@@ -9,6 +9,8 @@ band subsetting does. S1 and S2 tokens are merged by mean (TerraTorch's default)
 
 from __future__ import annotations
 
+import os
+
 import torch
 import torch.nn as nn
 from terratorch.models.backbones.terramind.model.terramind_register import (
@@ -27,6 +29,12 @@ TM_BANDS = {
 _STAT_KEY = {"S2L2A": "untok_sen2l2a@224", "S2L1C": "untok_sen2l1c@224",
              "S1GRD": "untok_sen1grd@224", "S1RTC": "untok_sen1rtc@224"}
 EMBED_DIM = {"tiny": 192, "base": 768}
+# Encoder of the Part 1/2 pipeline (Part 2b package C): EOUP_ENCODER=base switches caches, run ids
+# and records to TerraMind-base; tiny (the default) keeps every Part 1-2 path unchanged.
+ENCODER = os.environ.get("EOUP_ENCODER", "tiny")
+assert ENCODER in EMBED_DIM, f"EOUP_ENCODER must be one of {list(EMBED_DIM)}"
+ENCODER_NAME = f"terramind_{ENCODER}"
+RUN_SUFFIX = "" if ENCODER == "tiny" else f"_{ENCODER}"     # appended to run ids and file names
 
 
 def standardize(x: torch.Tensor, modality: str, band_names: tuple[str, ...]) -> torch.Tensor:

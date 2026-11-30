@@ -1,0 +1,18 @@
+# Part 2b package C: objective A trained on S1-only inputs (the G1 fallback), TerraMind-base.
+run_id: S1_base
+step: "2b.C"
+objective: A          # A: crop reconstruction, B: shifted windows
+variant: V1            # V1: S1 + S2 input layers, V3: S2 RGB only
+init: random    # random | anyup_multi (run C)
+steps: 60000           # as run A (D36); the J11 smoke measures base throughput
+batch_size: 4
+lr: 2.0e-4
+weight_decay: 1.0e-5
+seed: 0
+num_workers: 14
+band_p_all: 0.5        # probability of all 12 S2 bands; otherwise an evaluation dataset's band set (D34)
+log_every: 100
+val_every: 2000
+ckpt_every: 20000
+time_limit_min: 240     # 60k steps at ~5 it/s packed (J11) = 200 min
+subsets: [S1]          # TerraMind input S1 only

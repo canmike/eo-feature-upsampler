@@ -23,6 +23,7 @@ import torch.nn.functional as F
 from eoup.data.cache import subset_key
 from eoup.data.tasks import TASKS
 from eoup.data.windows import WINDOW
+from eoup.encoders.terramind import RUN_SUFFIX
 from eoup.eval.head_runs import (HEADS_DIR, filter_predictor, heads_path, load_linear_heads, primary_metric,
                                  train_and_evaluate, write_runs)
 from eoup.eval.heads import HeadConfig, LinearHeads
@@ -90,7 +91,7 @@ def run_filters(task: str, subset: str, heads: LinearHeads, val: ValSet, scorer,
         print(f"  1.11 {family:13s} {subset:6s} best a={a} b={b}: {name}={value:.3f}", flush=True)
     out = RESULTS_ROOT / "step_1_11_grid"
     out.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(grid_rows).to_csv(out / f"{task}_{subset_key(subset)}.csv", index=False)
+    pd.DataFrame(grid_rows).to_csv(out / f"{task}_{subset_key(subset)}{RUN_SUFFIX}.csv", index=False)
 
 
 # ---------------------------------------------------------------- step 1.8: reachability bound

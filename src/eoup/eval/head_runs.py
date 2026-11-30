@@ -18,6 +18,7 @@ from eoup.baselines.filters import guided_filter, joint_bilateral_upsampling
 from eoup.data.cache import subset_key
 from eoup.data.tasks import TASKS
 from eoup.data.windows import WINDOW
+from eoup.encoders.terramind import ENCODER_NAME, RUN_SUFFIX
 from eoup.eval.heads import HeadConfig, LinearHeads, train_conv_heads, train_linear_heads, train_linear_heads_full
 from eoup.eval.part1 import DEVICE, FeatureSource, TrainSet, ValSet, evaluate, ours_guidance, raw_channels, subset_rows
 from eoup.eval.records import RunRecord
@@ -45,8 +46,8 @@ def write_runs(task: str, subset: str, method: str, step: str, seeds: list[int],
     name, _ = primary_metric(TASKS[task])
     values = []
     for i, seed in enumerate(seeds):
-        run = RunRecord(run_id=f"step_{step.replace('.', '_')}_{method}_{task}_{subset_key(subset)}_s{seed}",
-                        step=step, method=method, encoder="terramind_tiny", seed=seed, config=config)
+        run = RunRecord(run_id=f"step_{step.replace('.', '_')}_{method}_{task}_{subset_key(subset)}_s{seed}{RUN_SUFFIX}",
+                        step=step, method=method, encoder=ENCODER_NAME, seed=seed, config=config)
         metrics = scorer.metrics(counts[i].sum(0))
         run.add_metrics(task, split, subset, metrics)
         run.write_per_chip(chip_ids, counts[i], scorer.column_names())
@@ -56,7 +57,7 @@ def write_runs(task: str, subset: str, method: str, step: str, seeds: list[int],
 
 
 def heads_path(task: str, subset: str, method: str):
-    return HEADS_DIR / f"{task}_{subset_key(subset)}_{method}.pt"
+    return HEADS_DIR / f"{task}_{subset_key(subset)}_{method}{RUN_SUFFIX}.pt"
 
 
 def load_linear_heads(task: str, subset: str, method: str) -> LinearHeads | None:
