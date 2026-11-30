@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_12_rawcat_conv_biomassters_S1S2_s0_base",
+  "step": "1.12",
+  "method": "rawcat_conv",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "GroupedConvHeads",
+    "epochs": 20,
+    "train_windows": 7252,
+    "val_chips": 809,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "dffe735975a538cacd4ac002bbda58dfb93c3c1b",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-11-30T08:50:11",
+  "end": "2026-11-30T08:50:11",
+  "wall_seconds": 0.13562798500061035,
+  "host": "jrc0915",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 24.222191104
+  }
+}
