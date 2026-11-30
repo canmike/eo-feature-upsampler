@@ -1,0 +1,29 @@
+{
+  "run_id": "step_1_7_sen1floods11_nearest",
+  "step": "1.7",
+  "method": "patch_label_nearest",
+  "encoder": "none",
+  "seed": null,
+  "config": {
+    "task": "sen1floods11",
+    "split": "val",
+    "patch": 16,
+    "mode": "nearest"
+  },
+  "git": {
+    "commit": "990842410511840f3a28f522204f1f48d0ee8b87",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T00:26:00",
+  "end": "2026-12-01T00:26:25",
+  "wall_seconds": 25.50137186050415,
+  "host": "jrlogin12.jureca",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "Quadro RTX 8000",
+    "count": 2,
+    "peak_memory_gb": 0.0
+  }
+}

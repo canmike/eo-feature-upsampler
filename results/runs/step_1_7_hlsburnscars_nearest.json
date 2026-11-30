@@ -1,0 +1,29 @@
+{
+  "run_id": "step_1_7_hlsburnscars_nearest",
+  "step": "1.7",
+  "method": "patch_label_nearest",
+  "encoder": "none",
+  "seed": null,
+  "config": {
+    "task": "hlsburnscars",
+    "split": "val",
+    "patch": 16,
+    "mode": "nearest"
+  },
+  "git": {
+    "commit": "990842410511840f3a28f522204f1f48d0ee8b87",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T00:30:06",
+  "end": "2026-12-01T00:30:20",
+  "wall_seconds": 13.772955179214478,
+  "host": "jrlogin12.jureca",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "Quadro RTX 8000",
+    "count": 2,
+    "peak_memory_gb": 0.0
+  }
+}

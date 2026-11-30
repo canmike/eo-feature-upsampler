@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_4_nearest_sen1floods11_S1S2_s1_base",
+  "step": "1.4",
+  "method": "nearest",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1008,
+    "val_chips": 89,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "649b3482a7408c5dc961c3043be6e580a0cca26e",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T00:37:26",
+  "end": "2026-12-01T00:37:27",
+  "wall_seconds": 0.11076164245605469,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 6.889259008
+  }
+}

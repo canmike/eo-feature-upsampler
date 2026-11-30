@@ -1,0 +1,29 @@
+{
+  "run_id": "step_1_7_sacrop_test",
+  "step": "1.7",
+  "method": "patch_label_bilinear",
+  "encoder": "none",
+  "seed": null,
+  "config": {
+    "task": "sacrop",
+    "split": "test",
+    "patch": 16,
+    "mode": "bilinear"
+  },
+  "git": {
+    "commit": "931871183b491beb4b73d6fdb3a84cd90d29240d",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T00:40:41",
+  "end": "2026-12-01T00:41:35",
+  "wall_seconds": 54.607975006103516,
+  "host": "jrlogin12.jureca",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "Quadro RTX 8000",
+    "count": 2,
+    "peak_memory_gb": 0.0
+  }
+}
