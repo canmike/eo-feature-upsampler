@@ -1,0 +1,10 @@
+# J16 phase 2: TerraMind-base raw-band concatenation + conv head on test (never saved; retrained with validation settings and seeds, D38; BioMassters 20 epochs, D28).
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task biomassters --subsets S1+S2 --methods rawcat_conv --epochs 20 --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task biomassters --subsets S2 --methods rawcat_conv --epochs 20 --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task biomassters --subsets S1 --methods rawcat_conv --epochs 20 --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task sen1floods11 --subsets S1+S2 --methods rawcat_conv --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task sen1floods11 --subsets S2 --methods rawcat_conv --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task sen1floods11 --subsets S1 --methods rawcat_conv --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task mados --methods rawcat_conv --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task hlsburnscars --methods rawcat_conv --allow-test
+export EOUP_ENCODER=base && python scripts/evaluate_test.py --task ai4smallfarms --methods rawcat_conv --allow-test

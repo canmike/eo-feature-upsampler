@@ -1,0 +1,27 @@
+{
+  "step": "2.8",
+  "frozen": "ours_C_base",
+  "date": "2026-11-30T12:55:11",
+  "upsampler": {
+    "path": "checkpoints/part2/C_base/last.pt",
+    "sha256": "d613d3244ee53b2f409ba5341623d1c329c22c79bf6d58dee93d24119b6c2837",
+    "steps": 60000,
+    "config": "configs/part2b/C_base.yaml"
+  },
+  "linear_heads": {
+    "ai4smallfarms_S2_ours_C_base_base.pt": "fb169dc5204923b5d1c56dc0b209091bfab3942b7edc9a73d2693c23375bcad2",
+    "biomassters_S1S2_ours_C_base_base.pt": "ede61ab75e925fc0e3b37ac6705adcb2f20fc19ba1ef52aa21529644529ef50e",
+    "biomassters_S1_ours_C_base_base.pt": "00e0325917366e8b3f1cab92081ba19b7c387a676c02dcb6538caadf56349ef0",
+    "biomassters_S2_ours_C_base_base.pt": "7ed7f0415e6b67a7d10ae5f85e97d52759f9e51000281e280641390b4151e727",
+    "hlsburnscars_S2_ours_C_base_base.pt": "30d6c14ea0724aad7318b82659c5a9079754aed13061a2609c405c1b217ef528",
+    "mados_S2_ours_C_base_base.pt": "9d57b4542fd5912f4dec659aeaf572b8bae6981553fb63ab79db284f2909c8b7",
+    "sen1floods11_S1S2_ours_C_base_base.pt": "af968081e2a4a495e7cbd8f30ac2217bda8aaa8b511b6da39acd808d0bf50dd9",
+    "sen1floods11_S1_ours_C_base_base.pt": "dd3876f040dcb94b23f99f881a2b7960eb54c5492403be8880639b12277c5809",
+    "sen1floods11_S2_ours_C_base_base.pt": "cdd655eea3dc8c73de9733b410d07a05b5a5caddbdd377bbc6655118cae9e9e3"
+  },
+  "selected_by": "step 2.5 rule on validation (results/g1_base/selection.csv); G1-base approved by the PI (D46)",
+  "git": {
+    "commit": "f92cefbc57cb78b66ea360aa423531bf8764820e",
+    "dirty": true
+  }
+}
