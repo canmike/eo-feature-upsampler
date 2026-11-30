@@ -1,0 +1,7 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,mIoU,95.609
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,IoU_0,95.839
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,IoU_1,96.145
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,IoU_2,93.347
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,IoU_3,97.932
+step_2_9_unet_unet_cashew_S2_s0,2.9,unet_scratch,unet,cashew,test,S2,0,IoU_4,94.78

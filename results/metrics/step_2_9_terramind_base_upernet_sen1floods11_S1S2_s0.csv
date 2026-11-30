@@ -1,0 +1,4 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_9_terramind_base_upernet_sen1floods11_S1S2_s0,2.9,upernet_frozen,terramind_base,sen1floods11,test,S1+S2,0,mIoU,89.803
+step_2_9_terramind_base_upernet_sen1floods11_S1S2_s0,2.9,upernet_frozen,terramind_base,sen1floods11,test,S1+S2,0,IoU_0,97.362
+step_2_9_terramind_base_upernet_sen1floods11_S1S2_s0,2.9,upernet_frozen,terramind_base,sen1floods11,test,S1+S2,0,IoU_1,82.243

@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_ours_C_base_ai4smallfarms_S2_s2_base",
+  "step": "2.9",
+  "method": "ours_C_base",
+  "encoder": "terramind_base",
+  "seed": 2,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T14:08:10",
+  "end": "2026-11-30T14:08:10",
+  "wall_seconds": 0.027004718780517578,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 17.91133696
+  }
+}

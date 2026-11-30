@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_anyup_paper_sen1floods11_S2_s1_base",
+  "step": "2.9",
+  "method": "anyup_paper",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T13:28:58",
+  "end": "2026-11-30T13:28:58",
+  "wall_seconds": 0.030570030212402344,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 4.472518656
+  }
+}

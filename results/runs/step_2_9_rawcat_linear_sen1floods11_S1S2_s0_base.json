@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_rawcat_linear_sen1floods11_S1S2_s0_base",
+  "step": "2.9",
+  "method": "rawcat_linear",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T13:35:36",
+  "end": "2026-11-30T13:35:37",
+  "wall_seconds": 0.03425407409667969,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 16.827648
+  }
+}

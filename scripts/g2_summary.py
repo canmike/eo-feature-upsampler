@@ -5,7 +5,8 @@ Thresholds fixed at G0 (D30): minimum gain over bilinear (Sen1Floods11 1.2 mIoU,
 BioMassters 5.0 RMSE); against raw-band concatenation the 95% interval must lie above 0;
 UPerNet margin 2 mIoU (BioMassters 5% of RMSE).
 
-    python scripts/g2_summary.py
+    python scripts/g2_summary.py                          # TerraMind-tiny, frozen run A (results/g2/)
+    EOUP_ENCODER=base python scripts/g2_summary.py        # TerraMind-base, frozen C_base (results/g2_base/, D46)
 """
 
 from __future__ import annotations
@@ -15,17 +16,19 @@ import json
 import pandas as pd
 
 from eoup.data.tasks import TASKS
+from eoup.encoders.terramind import ENCODER_NAME, RUN_SUFFIX
 from eoup.eval.compare import compare, metric_names, per_chip, scorer
 from eoup.eval.records import load_metrics
 from eoup.paths import RESULTS_ROOT
 
-OUT = RESULTS_ROOT / "g2"
-OURS = "ours_A"
+OUT = RESULTS_ROOT / f"g2{RUN_SUFFIX}"
+OURS = "ours_C_base" if RUN_SUFFIX else "ours_A"     # the run frozen at step 2.8 (D37, D46)
 MIN_GAIN = {"sen1floods11": 1.2, "mados": 0.7, "biomassters": 5.0}
 PRIMARY_SEG = ["sen1floods11", "mados"]
 RELEASED = ["anyup_paper", "anyup_multi", "naf", "ua"]
 BASELINES = ["bilinear", "guided_filter", "jbu", "rawcat_linear", "rawcat_conv", *RELEASED]
 UPERNET_MARGIN = 2.0
+PART1_TASKS = [t for t, s in TASKS.items() if s.geobench is None]     # GEO-Bench: scripts/g2b_test_summary.py
 
 
 def test_step(task: str, method: str) -> str:
@@ -47,8 +50,8 @@ def gain(task: str, subset: str, a: str, b: str) -> dict | None:
 
 def scores_table() -> pd.DataFrame:
     rows = []
-    for task, spec in TASKS.items():
-        for subset in spec.subsets:
+    for task in PART1_TASKS:
+        for subset in TASKS[task].subsets:
             for method in [OURS, f"{OURS}_ctrl", f"{OURS}_conv", *BASELINES]:
                 pc = per_chip(method, task, subset, test_step(task, method))
                 if pc is None:
@@ -63,7 +66,8 @@ def scores_table() -> pd.DataFrame:
 
 def decoder_scores() -> pd.DataFrame:
     m = load_metrics()
-    m = m[(m.split == "test") & m.method.isin(["upernet_frozen", "unet_scratch"]) & m.metric.isin(["mIoU", "RMSE"])]
+    m = m[(m.split == "test") & m.task.isin(PART1_TASKS) & m.method.isin(["upernet_frozen", "unet_scratch"]) & m.metric.isin(["mIoU", "RMSE"])]
+    m = m[m.encoder.isin([ENCODER_NAME, "unet"])]
     return m[["task", "modality_subset", "method", "encoder", "metric", "value"]]
 
 
@@ -83,9 +87,9 @@ def conditions(scores: pd.DataFrame) -> list[dict]:
                                   f"vs raw-band {g_r['gain']:+.2f} [{g_r['lo']:+.2f}, {g_r['hi']:+.2f}]",
                         "pass": bool(lo_b > MIN_GAIN[task] and lo_r > 0)})
     # 2. no task/subset with a gain over bilinear entirely below zero
-    for task, spec in TASKS.items():
+    for task in PART1_TASKS:
         _, sign = main_metric(task)
-        for subset in spec.subsets:
+        for subset in TASKS[task].subsets:
             g = gain(task, subset, OURS, "bilinear")
             if g is not None:
                 worse = g["hi"] < 0 if sign > 0 else g["lo"] > 0
@@ -115,7 +119,7 @@ def conditions(scores: pd.DataFrame) -> list[dict]:
     for task, subset in (("sen1floods11", "S1+S2"), ("mados", "S2")):
         ours = scores[(scores.task == task) & (scores.subset == subset) & (scores.method == f"{OURS}_conv")
                       & (scores.metric == "mIoU")]
-        up = dec[(dec.task == task) & (dec.method == "upernet_frozen") & (dec.encoder == "terramind_tiny")]
+        up = dec[(dec.task == task) & (dec.method == "upernet_frozen") & (dec.encoder == ENCODER_NAME)]
         cost_path = RESULTS_ROOT / "runs" / f"step_2_12_cost_{task}_{subset.replace('+', '')}.json"
         cost = load_metrics()
         cost = cost[(cost.run_id == cost_path.stem)].set_index("metric")["value"] if cost_path.exists() else pd.Series(dtype=float)
@@ -137,8 +141,8 @@ def main() -> None:
     scores = scores_table()
     scores.to_csv(OUT / "scores.csv", index=False)
     gains = []
-    for task, spec in TASKS.items():
-        for subset in spec.subsets:
+    for task in PART1_TASKS:
+        for subset in TASKS[task].subsets:
             for base in [*BASELINES, f"{OURS}_ctrl"]:
                 gains += compare(task, subset, OURS, base, step_a=test_step(task, OURS), step_b=test_step(task, base))
             gains += compare(task, subset, f"{OURS}_conv", "rawcat_conv", step_a="2.12",

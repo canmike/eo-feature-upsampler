@@ -1,0 +1,32 @@
+{
+  "run_id": "step_2_9_jbu_sacrop_S2_s1",
+  "step": "2.9",
+  "method": "jbu",
+  "encoder": "terramind_tiny",
+  "seed": 1,
+  "config": {
+    "heads": "step 1.4 (saved)",
+    "params": {
+      "a": 1.0,
+      "b": 0.2
+    },
+    "selected_on": "val",
+    "split": "test"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T14:10:25",
+  "end": "2026-11-30T14:10:25",
+  "wall_seconds": 0.05057573318481445,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 1.996143616
+  }
+}

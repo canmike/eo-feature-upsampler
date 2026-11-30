@@ -1,0 +1,40 @@
+{
+  "run_id": "step_2_9_terramind_base_upernet_hlsburnscars_S2_s0",
+  "step": "2.9",
+  "method": "upernet_frozen",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "2.9",
+      "task": "hlsburnscars",
+      "encoder": "terramind_base",
+      "decoder": "upernet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 8,
+      "extra": [],
+      "eval_test": true,
+      "trained_step": "1.1"
+    },
+    "checkpoint_dir": "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_1_terramind_base_upernet_hlsburnscars_S2_s0/20261124_000228_67436d_terramind_base_seg_upernet_hlsburnscars"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T14:41:41",
+  "end": "2026-11-30T14:42:07",
+  "wall_seconds": 26.406186819076538,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

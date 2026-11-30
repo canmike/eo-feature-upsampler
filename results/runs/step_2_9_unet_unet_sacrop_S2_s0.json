@@ -1,0 +1,40 @@
+{
+  "run_id": "step_2_9_unet_unet_sacrop_S2_s0",
+  "step": "2.9",
+  "method": "unet_scratch",
+  "encoder": "unet",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "2.9",
+      "task": "sacrop",
+      "encoder": "unet",
+      "decoder": "unet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 8,
+      "extra": [],
+      "eval_test": true,
+      "trained_step": "1.14"
+    },
+    "checkpoint_dir": "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_unet_unet_sacrop_S2_s0/20261130_074417_235a98_unet_encoder_seg_unet_sacrop"
+  },
+  "git": {
+    "commit": "76a18f83f43da3f4dc71645c2c9b511d28d48a46",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T14:40:24",
+  "end": "2026-11-30T14:40:38",
+  "wall_seconds": 13.789867401123047,
+  "host": "jrc0924",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

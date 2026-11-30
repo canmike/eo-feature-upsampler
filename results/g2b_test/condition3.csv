@@ -1,0 +1,10 @@
+task,subset,vs,gain,pass
+sen1floods11,S2,jafar,"+2.74 [+1.16, +4.00]",True
+sen1floods11,S2,featup,"+2.40 [+0.05, +4.01]",True
+sen1floods11,S2,uplift,"+1.81 [+0.28, +2.91]",True
+mados,S2,jafar,"+0.57 [-1.84, +3.03]",True
+mados,S2,featup,"-2.51 [-5.56, +0.60]",True
+mados,S2,uplift,"+3.16 [+1.27, +5.06]",True
+biomassters,S2,jafar,"+0.16 [+0.09, +0.23]",False
+biomassters,S2,featup,"-3.78 [-3.86, -3.68]",True
+biomassters,S2,uplift,"-0.56 [-0.60, -0.52]",True

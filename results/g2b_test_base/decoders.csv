@@ -1,0 +1,5 @@
+task,method,encoder,metric,value
+cashew,upernet_frozen,terramind_tiny,mIoU,81.538
+sacrop,upernet_frozen,terramind_tiny,mIoU,36.971
+cashew,unet_scratch,unet,mIoU,95.609
+sacrop,unet_scratch,unet,mIoU,33.446
