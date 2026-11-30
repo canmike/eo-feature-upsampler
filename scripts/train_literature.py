@@ -35,15 +35,16 @@ BAND_P_ALL = 0.5             # as our runs (D34)
 
 @torch.no_grad()
 def sanity(model, tm, b: Batch) -> dict[str, float]:
-    """Output/bilinear feature-norm ratio and finiteness on one batch (224 windows)."""
+    """Output/bilinear feature-norm ratio and finiteness on 4 tiles of one batch (224 windows; the
+    whole batch at 224 px does not fit for UPLiFT with 768-d TerraMind-base features)."""
     from eoup.baselines.trained.base import random_window
     from eoup.upsamplers.objectives import encode
     from eoup.upsamplers.released import bilinear
     model.eval()
     s2, s1, img = random_window(b, 224, torch.Generator().manual_seed(0))
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        f = encode(tm, b, s2, s1).float()
-    out = model(img, f)
+        f = encode(tm, b, s2, s1).float()[:4]
+    out = model(img[:4], f)
     model.train()
     ratio = out.norm(dim=1).mean() / bilinear(f, (224, 224)).norm(dim=1).mean()
     return {"norm_ratio": float(ratio), "finite": float(torch.isfinite(out).all())}

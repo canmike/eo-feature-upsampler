@@ -41,6 +41,23 @@ def _seed_mean_scores(counts: np.ndarray, weights: np.ndarray, metric_fn: Metric
                      for b in range(sums.shape[0])])
 
 
+def resample_weights(n: int, n_boot: int = 1000, seed: int = 0) -> np.ndarray:
+    """(n_boot, n) chip multiplicities of the bootstrap resamples. The same seed gives the same
+    resamples, so scores of different methods on the same chips stay paired replicate by replicate."""
+    return np.random.default_rng(seed).multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(np.float64)
+
+
+def resampled_scores(counts: np.ndarray, weights: np.ndarray, metric_fn: MetricFn, names: list[str]) -> np.ndarray:
+    """Seed-mean scores of every metric in ``names`` on each resample: counts (S, n, K) -> (B, M).
+    One pass per resample serves all metrics (Part 2c summary tables)."""
+    sums = np.einsum("bn,snk->bsk", weights, np.atleast_3d(counts))
+    out = np.empty((sums.shape[0], len(names)))
+    for b in range(sums.shape[0]):
+        per_seed = [metric_fn(sums[b, s]) for s in range(sums.shape[1])]
+        out[b] = [np.mean([m[k] for m in per_seed]) for k in names]
+    return out
+
+
 def bootstrap_gains(counts_a: np.ndarray, counts_b: np.ndarray, metric_fn: MetricFn, metric: str,
                     n_boot: int = 1000, seed: int = 0) -> np.ndarray:
     """The (n_boot,) resampled gains A - B. The same seed gives the same chip resamples, so
@@ -48,8 +65,7 @@ def bootstrap_gains(counts_a: np.ndarray, counts_b: np.ndarray, metric_fn: Metri
     counts_a, counts_b = np.atleast_3d(counts_a), np.atleast_3d(counts_b)
     if counts_a.shape[1] != counts_b.shape[1]:
         raise ValueError("both methods must be scored on the same chips")
-    n = counts_a.shape[1]
-    weights = np.random.default_rng(seed).multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(np.float64)
+    weights = resample_weights(counts_a.shape[1], n_boot, seed)
     return _seed_mean_scores(counts_a, weights, metric_fn, metric) - _seed_mean_scores(counts_b, weights, metric_fn, metric)
 
 

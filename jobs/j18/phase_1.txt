@@ -1,0 +1,69 @@
+# J18 phase 1 (Part 2c, D48/D49; EOUP_ENCODER=base), longest first: E1 literature training (cap 200 min); E0 base caches (hard-linked
+# inputs) + E5 no-upsampling heads (validation) + E2 control training features; step 2.12(b) decoder arms, 3 seeds (BioMassters 20 epochs).
+python scripts/train_literature.py --method jafar --encoder base
+python scripts/train_literature.py --method featup --encoder base
+python scripts/train_literature.py --method uplift --encoder base
+python scripts/cache_inputs.py --task biomassters --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task sacrop --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task sacrop --split val --inputs-from cache/part1 && python scripts/cache_inputs.py --task mados --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task mados --split val --inputs-from cache/part1 && python scripts/cache_inputs.py --task cashew --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task cashew --split val --inputs-from cache/part1 && python scripts/cache_inputs.py --task hlsburnscars --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task hlsburnscars --split val --inputs-from cache/part1 && python scripts/cache_inputs.py --task ai4smallfarms --split train --inputs-from cache/part1 && python scripts/cache_inputs.py --task ai4smallfarms --split val --inputs-from cache/part1 && python scripts/train_heads.py --task biomassters --methods nearest --no-post && python scripts/train_heads.py --task sacrop --methods nearest --no-post && python scripts/train_heads.py --task mados --methods nearest --no-post && python scripts/train_heads.py --task cashew --methods nearest --no-post && python scripts/train_heads.py --task hlsburnscars --methods nearest --no-post && python scripts/train_heads.py --task ai4smallfarms --methods nearest --no-post && python scripts/cache_upsampled.py --task biomassters --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task sacrop --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task mados --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task cashew --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task hlsburnscars --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task sen1floods11 --method ours_C_base_ctrl && python scripts/cache_upsampled.py --task ai4smallfarms --method ours_C_base_ctrl
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 0 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 1 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 2 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_ours --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 0 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 1 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 2 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet_raw --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet --seed 0 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet --seed 0 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet --seed 1 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet --seed 1 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task biomassters --subset S1+S2 --encoder terramind_base --decoder upernet --seed 2 --epochs 20 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sacrop --subset S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task mados --subset S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task cashew --subset S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task hlsburnscars --subset S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14
+python scripts/run_pangaea.py --step 2.12 --task sen1floods11 --subset S1+S2 --encoder terramind_base --decoder upernet --seed 2 --num-workers 14

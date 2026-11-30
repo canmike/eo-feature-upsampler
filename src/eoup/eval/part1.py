@@ -254,6 +254,8 @@ class FeatureSource:
                 g_ = ours_guidance(self.model.variant, self.val.spec, self.subset, self.val.arrays, g)
                 return self.model(g_, feats, (WINDOW, WINDOW)).float()
         rgb = torch.from_numpy(self.val.arrays["rgb"][g]).to(DEVICE)
+        if is_trained_method(self.method):          # 4 windows per call: UPLiFT at 768-d needs ~5 GB per window
+            return torch.cat([self.model(imagenet_normalize(rgb[i:i + 4]), feats[i:i + 4]) for i in range(0, len(rows), 4)])
         if self.model is not None:
             return self.model(imagenet_normalize(rgb), feats)
         return torch.cat([self.ua.apply(torch.from_numpy(self.params[r]).to(DEVICE), rgb[k:k + 1].float() / 255,

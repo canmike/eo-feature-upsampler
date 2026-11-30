@@ -3,7 +3,7 @@ import pytest
 import torch
 
 from eoup.data.windows import WINDOW, WindowMerger, axis_starts, pad_to_window, window_grid
-from eoup.eval.bootstrap import paired_bootstrap
+from eoup.eval.bootstrap import bootstrap_gains, paired_bootstrap, resample_weights, resampled_scores
 
 
 def _mean_metric(counts: np.ndarray) -> dict[str, float]:
@@ -31,6 +31,17 @@ def test_bootstrap_no_gain_interval_covers_zero():
     cb = np.stack([x[1], np.ones(300)], axis=1)[None]
     g = paired_bootstrap(ca, cb, _mean_metric, "mean", n_boot=500)
     assert g.lo < 0 < g.hi
+
+
+def test_resampled_scores_give_the_same_paired_gains():
+    """The one-pass, all-metrics resampling (Part 2c tables) equals the per-metric bootstrap."""
+    rng = np.random.default_rng(2)
+    n = 50
+    ca = np.stack([rng.normal(0.6, 0.1, (3, n)), np.ones((3, n))], axis=2)    # 3 seeds
+    cb = np.stack([rng.normal(0.5, 0.1, (3, n)), np.ones((3, n))], axis=2)
+    w = resample_weights(n, 200)
+    gains = resampled_scores(ca, w, _mean_metric, ["mean"])[:, 0] - resampled_scores(cb, w, _mean_metric, ["mean"])[:, 0]
+    np.testing.assert_allclose(gains, bootstrap_gains(ca, cb, _mean_metric, "mean", n_boot=200))
 
 
 @pytest.mark.parametrize("length", [224, 240, 256, 496, 512, 764])
