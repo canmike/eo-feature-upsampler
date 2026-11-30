@@ -53,6 +53,11 @@ def bilinear(features: torch.Tensor, size: tuple[int, int]) -> torch.Tensor:
     return F.interpolate(features, size=size, mode="bilinear", align_corners=False)
 
 
+def nearest(features: torch.Tensor, size: tuple[int, int]) -> torch.Tensor:
+    """No upsampling (Part 2c, E5): every pixel takes the vector of the patch it lies in."""
+    return F.interpolate(features, size=size, mode="nearest")
+
+
 class AnyUpUpsampler(nn.Module):
     """AnyUp (Wimmer et al., ICLR 2026), paper version (window attention, no NATTEN)."""
 

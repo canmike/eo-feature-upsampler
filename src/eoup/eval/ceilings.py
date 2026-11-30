@@ -34,6 +34,11 @@ def patch_mean(target: torch.Tensor, valid: torch.Tensor, patch: int = PATCH) ->
     return torch.where(n > 0, s / n.clamp(min=1e-12), torch.zeros_like(s))
 
 
+def nearest(patch_map: torch.Tensor, size: tuple[int, int]) -> torch.Tensor:
+    """Each patch value copied to its pixels (no upsampling), (C, h, w) -> (C, H, W)."""
+    return F.interpolate(patch_map[None], size=size, mode="nearest")[0]
+
+
 def bilinear(patch_map: torch.Tensor, size: tuple[int, int]) -> torch.Tensor:
     """The bilinear upsampling used throughout (align_corners=False), (C, h, w) -> (C, H, W)."""
     return F.interpolate(patch_map[None], size=size, mode="bilinear", align_corners=False)[0]

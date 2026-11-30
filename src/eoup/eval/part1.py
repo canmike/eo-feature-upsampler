@@ -21,10 +21,10 @@ from eoup.baselines.trained import is_trained_method, load_trained
 from eoup.data.rgb import imagenet_normalize, s1_guidance
 from eoup.data.tasks import TASKS, TaskSpec
 from eoup.data.windows import WINDOW, WindowMerger
-from eoup.encoders.terramind import TM_BANDS, standardize
+from eoup.encoders.terramind import PATCH, TM_BANDS, standardize
 from eoup.eval.metrics import RegScorer, SegScorer
 from eoup.upsamplers.model import load_upsampler, pack_guidance
-from eoup.upsamplers.released import AnyUpUpsampler, NAFUpsampler, UpsampleAnything, bilinear
+from eoup.upsamplers.released import AnyUpUpsampler, NAFUpsampler, UpsampleAnything, bilinear, nearest
 
 DEVICE = os.environ.get("EOUP_DEVICE", "cuda")   # "cpu" for small figure scripts on the login node
 
@@ -100,6 +100,17 @@ class TrainSet:
             flat = up.flatten(2)
             p = self.pix[i:i + chunk].clamp(min=0)
             out.append(torch.gather(flat, 2, p[:, None, :].expand(-1, flat.shape[1], -1)).transpose(1, 2).half())
+        return torch.cat(out)
+
+    def nearest_sampled(self, chunk: int = 64) -> torch.Tensor:
+        """Features at the sampled pixels without upsampling: each pixel's own patch vector."""
+        grid = WINDOW // PATCH
+        out = []
+        for i in range(0, len(self.rows), chunk):
+            p = self.pix[i:i + chunk].clamp(min=0)
+            patch = (p // WINDOW // PATCH) * grid + (p % WINDOW) // PATCH
+            flat = self.feats[i:i + chunk].flatten(2)
+            out.append(torch.gather(flat, 2, patch[:, None, :].expand(-1, flat.shape[1], -1)).transpose(1, 2).half())
         return torch.cat(out)
 
     def cached_sampled(self, method: str) -> torch.Tensor:
@@ -235,6 +246,8 @@ class FeatureSource:
         feats = torch.from_numpy(self.val.feats[self.subset][rows].astype(np.float32)).to(DEVICE)
         if self.method in ("bilinear", "bilinear_full", "rawcat_linear", "rawcat_conv"):
             return bilinear(feats, (WINDOW, WINDOW))
+        if self.method == "nearest":
+            return nearest(feats, (WINDOW, WINDOW))
         g = self.val.arrays["ctrl_index"][rows] if self.method.endswith("_ctrl") else rows
         if self.method.startswith("ours_"):
             with torch.autocast("cuda", dtype=torch.bfloat16):

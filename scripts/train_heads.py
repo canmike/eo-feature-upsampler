@@ -32,7 +32,7 @@ from eoup.paths import RESULTS_ROOT
 from eoup.upsamplers.released import bilinear
 
 METHOD_STEP = {
-    "bilinear": "1.4", "bilinear_full": "1.4",
+    "bilinear": "1.4", "bilinear_full": "1.4", "nearest": "1.4",
     "anyup_paper": "1.10", "anyup_multi": "1.10", "anyup_paper_ctrl": "1.10", "anyup_multi_ctrl": "1.10",
     "rawcat_linear": "1.12", "rawcat_conv": "1.12",
     "naf": "1.13", "ua": "1.13",

@@ -121,7 +121,12 @@ def train_and_evaluate(method: str, ts: TrainSet, val: ValSet, scorer, seeds: li
         predict = conv_predictor(method, heads, src)
     else:
         y, valid = ts.sampled_labels
-        x = ts.bilinear_sampled() if method in ("bilinear", "rawcat_linear") else ts.cached_sampled(method)
+        if method in ("bilinear", "rawcat_linear"):
+            x = ts.bilinear_sampled()
+        elif method == "nearest":
+            x = ts.nearest_sampled()
+        else:
+            x = ts.cached_sampled(method)
         if method == "rawcat_linear":
             x = torch.cat([x, ts.raw_sampled()], -1)
         heads = train_linear_heads(x, y, valid, out_dim, spec.kind, seeds, cfg)
