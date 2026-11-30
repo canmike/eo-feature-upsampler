@@ -1,0 +1,35 @@
+{
+  "run_id": "uplift",
+  "step": "2.7",
+  "method": "uplift",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "method": "uplift",
+    "encoder": "tiny",
+    "steps": 40037,
+    "default_steps": 40037,
+    "time_limit_min": 167,
+    "batch_size": 32,
+    "band_p_all": 0.5,
+    "seed": 0
+  },
+  "git": {
+    "commit": "65ce5e946dd9987f0aa3ad6d01006b8ceba17f2c",
+    "dirty": false
+  },
+  "checksums": {
+    "last.pt": "e11f4eb067a9cbdfe07f61f4c683b5d3320b79d66500ba4fa9f17baa0f977293"
+  },
+  "start": "2026-11-29T23:25:14",
+  "end": "2026-11-30T00:06:32",
+  "wall_seconds": 2478.3629603385925,
+  "host": "jrc0916",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 31.033870336
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "run_id": "jafar",
+  "step": "2.7",
+  "method": "jafar",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "method": "jafar",
+    "encoder": "tiny",
+    "steps": 100000,
+    "default_steps": 100000,
+    "time_limit_min": 167,
+    "batch_size": 4,
+    "band_p_all": 0.5,
+    "seed": 0
+  },
+  "git": {
+    "commit": "65ce5e946dd9987f0aa3ad6d01006b8ceba17f2c",
+    "dirty": false
+  },
+  "checksums": {
+    "last.pt": "1ede28129011e0727b0d64ab5020f2497ad6f51d8b47b642399500b9cb8460bd"
+  },
+  "start": "2026-11-29T23:25:14",
+  "end": "2026-11-30T00:15:58",
+  "wall_seconds": 3044.385423183441,
+  "host": "jrc0916",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 2.067953664
+  }
+}

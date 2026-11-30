@@ -1,0 +1,3 @@
+# J13: the J10 head trainings that failed (train_heads tried the S1 subset, which image-guided methods do not have).
+python scripts/train_heads.py --task biomassters --methods jafar featup uplift --no-post
+python scripts/train_heads.py --task sen1floods11 --methods jafar featup uplift --no-post

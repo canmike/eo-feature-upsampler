@@ -162,8 +162,8 @@ def main() -> None:
         ts = None if args.post_only else TrainSet.load(args.task, subset)
         methods = [] if args.post_only else [m for m in (args.methods or available_methods(ts)) if m not in args.exclude]
         for method in methods:
-            if method.startswith("ours_") and not ts.cache.exists(f"up_{method}_{subset_key(subset)}"):
-                print(f"skip {method} {subset}: not cached (V3 needs S2)", flush=True)
+            if (method.startswith("ours_") or method in CACHED) and not ts.cache.exists(f"up_{method}_{subset_key(subset)}"):
+                print(f"skip {method} {subset}: not cached (image-guided methods need S2)", flush=True)
                 continue
             t0 = time.time()
             heads, chip_ids, counts = train_and_evaluate(method, ts, val, scorer, args.seeds, cfg)

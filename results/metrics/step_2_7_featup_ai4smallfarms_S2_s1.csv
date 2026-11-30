@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,mIoU,35.79296180310825
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,accuracy,71.58422488514108
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,IoU_0,71.58407566872795
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,precision_0,71.5848853108634
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,recall_0,99.99842003129467
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,F1_0,83.43906669629774
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,IoU_1,0.0018479374885392338
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,precision_1,31.70731707317073
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,recall_1,0.0018480110425767528
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,F1_1,0.003695806680881308
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,IoU_main,0.0018479374885392338
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,boundary_F1_1px,0.015510364533679552
+step_2_7_featup_ai4smallfarms_S2_s1,2.7,featup,terramind_tiny,ai4smallfarms,val,S2,1,boundary_F1_2px,0.028478391519054784
