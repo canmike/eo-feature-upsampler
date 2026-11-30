@@ -1,0 +1,59 @@
+{
+  "run_id": "step_1_14_terramind_tiny_upernet_sacrop_S2_s0",
+  "step": "1.14",
+  "method": "upernet_frozen",
+  "encoder": "terramind_tiny",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "1.14",
+      "task": "sacrop",
+      "encoder": "terramind_tiny",
+      "decoder": "upernet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": [],
+      "eval_test": false,
+      "trained_step": null
+    },
+    "overrides": [
+      "task=segmentation",
+      "dataset=sacrop",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/sacrop",
+      "decoder=seg_upernet",
+      "criterion=cross_entropy",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=0",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_terramind_tiny_upernet_sacrop_S2_s0",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "encoder=terramind_tiny",
+      "encoder.task=sacrop",
+      "encoder.subset=S2",
+      "preprocessing=seg_wo_norm",
+      "encoder.input_bands={optical:[B1,B2,B3,B4,B5,B6,B7,B8,B8A,B9,B11,B12]}",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "844339e76f2fd592261dcfca9b09e56f772244e1",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T07:43:54",
+  "end": "2026-11-30T08:06:07",
+  "wall_seconds": 1333.2786679267883,
+  "host": "jrc0920",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

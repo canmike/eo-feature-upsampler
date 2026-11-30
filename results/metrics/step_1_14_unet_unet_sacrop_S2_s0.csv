@@ -1,0 +1,11 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,mIoU,35.952
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_0,32.194
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_1,34.828
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_2,26.262
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_3,67.982
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_4,20.607
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_5,12.067
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_6,55.328
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_7,28.325
+step_1_14_unet_unet_sacrop_S2_s0,1.14,unet_scratch,unet,sacrop,val,S2,0,IoU_8,45.977

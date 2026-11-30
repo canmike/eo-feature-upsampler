@@ -1,0 +1,57 @@
+{
+  "run_id": "step_1_14_unet_unet_cashew_S2_s0",
+  "step": "1.14",
+  "method": "unet_scratch",
+  "encoder": "unet",
+  "seed": 0,
+  "config": {
+    "args": {
+      "step": "1.14",
+      "task": "cashew",
+      "encoder": "unet",
+      "decoder": "unet",
+      "subset": "S2",
+      "seed": 0,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": [],
+      "eval_test": false,
+      "trained_step": null
+    },
+    "overrides": [
+      "task=segmentation",
+      "dataset=cashew",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/cashew",
+      "decoder=seg_unet",
+      "criterion=cross_entropy",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=0",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_1_14_unet_unet_cashew_S2_s0",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "encoder=unet_encoder",
+      "preprocessing=seg_default",
+      "finetune=true",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "844339e76f2fd592261dcfca9b09e56f772244e1",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T07:43:54",
+  "end": "2026-11-30T07:51:37",
+  "wall_seconds": 463.088641166687,
+  "host": "jrc0920",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}
