@@ -1,12 +1,12 @@
-"""Plan step 2.7 (Part 2b package A, D41): train a literature upsampler for frozen TerraMind-tiny
-with its authors' objective, loss, optimizer and defaults (``eoup.baselines.trained``).
+"""Plan step 2.7 (Part 2b package A, D41; Part 2c E1, D48): train a literature upsampler for frozen
+TerraMind (tiny or base) with its authors' objective, loss, optimizer and defaults (``eoup.baselines.trained``).
 
-    python scripts/train_literature.py --method jafar [--steps N] [--time-limit-min 167] [--run-id jafar]
+    python scripts/train_literature.py --method jafar [--encoder base] [--steps N] [--time-limit-min M]
 
-Compute cap: the method's default number of steps, stopped at run A's training wall time
-(167 min on one H100, four runs per node). Data: the step 2.1 TerraMesh tiles with S2 or
+Compute cap: the method's default number of steps, stopped at our upsampler's training wall time on
+the same encoder (tiny run A: 167 min; base C_base: 200 min; one H100, four runs per node). Data: the step 2.1 TerraMesh tiles with S2 or
 S1+S2 TerraMind input and the D34 S2 band sets, as for our runs.
-Logs: results/train_logs/<run_id>.csv. Checkpoints: checkpoints/part2b/<run_id>/last.pt.
+Logs: results/train_logs/<run_id>.csv. Checkpoints: checkpoints/part2b/<run_id>/last.pt (run id = method, + _base for TerraMind-base).
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ from eoup.eval.records import RunRecord, sha256
 from eoup.paths import RESULTS_ROOT
 from eoup.upsamplers.objectives import Batch, sample_band_set
 
-RUN_A_MINUTES = 167          # results/runs/A.json: 10,027 s
+# Compute cap = our upsampler's training time on the same encoder (D41, D48)
+TIME_CAP_MINUTES = {"tiny": 167,   # results/runs/A.json: 10,027 s
+                    "base": 200}   # results/runs/C_base.json: 12,019 s
 BAND_P_ALL = 0.5             # as our runs (D34)
 
 
@@ -51,7 +53,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--method", required=True, choices=list(METHODS))
     p.add_argument("--steps", type=int, help="default: the method's own")
-    p.add_argument("--time-limit-min", type=float, default=RUN_A_MINUTES)
+    p.add_argument("--time-limit-min", type=float, help="default: our upsampler's training time on --encoder")
     p.add_argument("--run-id")
     p.add_argument("--encoder", default=ENCODER, choices=["tiny", "base"])
     p.add_argument("--seed", type=int, default=0)
@@ -59,7 +61,8 @@ def main() -> None:
     p.add_argument("--log-every", type=int, default=100)
     p.add_argument("--ckpt-every", type=int, default=10_000)
     args = p.parse_args()
-    run_id = args.run_id or args.method
+    run_id = args.run_id or args.method + ("" if args.encoder == "tiny" else f"_{args.encoder}")
+    args.time_limit_min = args.time_limit_min or TIME_CAP_MINUTES[args.encoder]
     device = torch.device("cuda")
     random.seed(args.seed)
     np.random.seed(args.seed)

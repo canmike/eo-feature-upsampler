@@ -5,12 +5,20 @@ TerraMind-tiny last-layer features for every modality subset the task allows, sa
 training pixels (D20) and draw the random-guidance control partner of every window.
 
     python scripts/cache_inputs.py --task sen1floods11 --split train
+
+``--inputs-from cache/part1`` (D49): the windows, inputs, labels, RGB, control partners, sampled
+pixels and Upsample Anything kernels of another encoder's cache are hard-linked (they depend only
+on the data and seed 0), and only this encoder's features are computed.
+
+    EOUP_ENCODER=base python scripts/cache_inputs.py --task mados --split val --inputs-from cache/part1
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -102,6 +110,26 @@ def encode(encoder: TerraMindEncoder, spec, s2: np.ndarray | None, s1: np.ndarra
     return out
 
 
+ENCODER_FREE = ("windows.parquet", "labels.npy", "s2.npy", "s1.npy", "rgb.npy", "ctrl_index.npy", "pix_idx.npy")
+
+
+def link_inputs(src: WindowCache, dst: WindowCache) -> None:
+    """Hard-link every encoder-independent file of ``src`` into ``dst`` (no extra space or inodes)."""
+    dst.dir.mkdir(parents=True, exist_ok=True)
+    names = [n for n in ENCODER_FREE if (src.dir / n).exists()] + [f.name for f in src.dir.glob("ua_params_shard*.npy")]
+    for name in names:
+        if not (dst.dir / name).exists():
+            os.link(src.dir / name, dst.dir / name)
+    print(f"linked {len(names)} files from {src.dir}", flush=True)
+
+
+def encode_all(cache: WindowCache, spec, s2, s1, has_s2: np.ndarray, t0: float) -> None:
+    encoder = TerraMindEncoder(ENCODER, modalities=tuple(m for m in (spec.s2_modality, spec.s1_modality) if m)).cuda()
+    for subset in spec.subsets:
+        cache.save(f"feats_{subset_key(subset)}", encode(encoder, spec, s2, s1, has_s2, subset))
+        print(f"  features {subset} done ({time.time() - t0:.0f}s)", flush=True)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--task", required=True, choices=list(TASKS))
@@ -109,11 +137,21 @@ def main() -> None:
     p.add_argument("--allow-test", action="store_true", help="unlock the test split (G2/G3 only)")
     p.add_argument("--num-workers", type=int, default=14)
     p.add_argument("--limit", type=int, help="first N chips only (smoke tests)")
+    p.add_argument("--inputs-from", type=Path, help="cache root whose encoder-independent files are hard-linked")
     args = p.parse_args()
     t0 = time.time()
     spec = TASKS[args.task]
     cache = WindowCache(args.task, args.split)
     rng = np.random.default_rng(SEED)
+    if args.inputs_from is not None:
+        if args.split == "test" and not args.allow_test:
+            raise PermissionError("Test split is locked before G2/G3 (pass --allow-test).")
+        link_inputs(WindowCache(args.task, args.split, root=args.inputs_from), cache)
+        s2 = cache.load("s2") if cache.exists("s2") else None
+        s1 = cache.load("s1") if cache.exists("s1") else None
+        encode_all(cache, spec, s2, s1, cache.windows.has_s2.to_numpy(), t0)
+        print(f"{args.task}/{args.split} features cached in {time.time() - t0:.0f}s -> {cache.dir}", flush=True)
+        return
 
     rows, labels, s2s, s1s = [], [], [], []
     data = TaskData(args.task, args.split, allow_test=args.allow_test)
@@ -143,10 +181,7 @@ def main() -> None:
     del s2s, s1s
 
     has_s2 = df.has_s2.to_numpy()
-    encoder = TerraMindEncoder(ENCODER, modalities=tuple(m for m in (spec.s2_modality, spec.s1_modality) if m)).cuda()
-    for subset in spec.subsets:
-        cache.save(f"feats_{subset_key(subset)}", encode(encoder, spec, s2, s1, has_s2, subset))
-        print(f"  features {subset} done ({time.time() - t0:.0f}s)", flush=True)
+    encode_all(cache, spec, s2, s1, has_s2, t0)
 
     cache.save("ctrl_index", control_partners(df.chip_index.to_numpy(), has_s2, rng))
     if args.split == "train":

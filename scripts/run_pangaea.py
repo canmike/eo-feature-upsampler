@@ -9,6 +9,9 @@ from its log and writes the run record.
         --decoder upernet --subset S1+S2 --seed 0
     python scripts/run_pangaea.py --step 2.9 --eval-test --trained-step 1.14 --task mados \
         --encoder terramind_tiny --decoder upernet --subset S2
+    python scripts/run_pangaea.py --step 2.12 --task mados --encoder terramind_base --decoder upernet_ours --seed 1
+
+Decoders ``upernet_raw`` and ``upernet_ours`` are plan step 2.12(b) (``eoup.eval.pangaea_fusion``).
 """
 
 from __future__ import annotations
@@ -24,8 +27,11 @@ from pathlib import Path
 import yaml
 
 from eoup.data.tasks import TASKS, pangaea_dataset_config
+from eoup.eval.pangaea_runs import best_experiment, run_dir, run_name
 from eoup.eval.records import RunRecord
-from eoup.paths import CHECKPOINT_ROOT, DATA_ROOT, PANGAEA_ROOT, PROJECT_ROOT
+from eoup.paths import DATA_ROOT, PANGAEA_ROOT, PROJECT_ROOT
+
+DECODERS = ["upernet", "upernet_raw", "upernet_ours", "unet"]   # upernet_*: step 2.12(b), eoup.eval.pangaea_fusion
 
 
 
@@ -91,9 +97,7 @@ def run_pangaea(ov: list[str]) -> None:
 
 def evaluate_test(args, run_id: str, trained_dir: Path) -> None:
     """Best checkpoint of a trained run (selected on validation) scored once on test."""
-    # A run directory can also hold earlier failed or killed attempts; take the newest one with a best
-    # checkpoint (names start with a timestamp), i.e. the completed run whose validation score was recorded.
-    exp_dir = sorted(d for d in trained_dir.iterdir() if any(d.glob("*_best.pth")))[-1]
+    exp_dir = best_experiment(trained_dir)   # the completed run whose validation score was recorded
     record = RunRecord(run_id=run_id, step=args.step, method=f"{args.decoder}_frozen" if args.encoder != "unet" else "unet_scratch",
                        encoder=args.encoder, seed=args.seed, config={"args": vars(args), "checkpoint_dir": str(exp_dir)})
     # Hydra still needs the training config groups to compose; run.py then reloads the saved config.
@@ -113,7 +117,7 @@ def main() -> None:
     p.add_argument("--step", required=True)
     p.add_argument("--task", required=True, choices=list(TASKS))
     p.add_argument("--encoder", required=True, choices=["terramind_tiny", "terramind_base", "unet"])
-    p.add_argument("--decoder", default="upernet", choices=["upernet", "unet"])
+    p.add_argument("--decoder", default="upernet", choices=DECODERS)
     p.add_argument("--subset", default="S2")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--epochs", type=int, default=80)
@@ -124,14 +128,12 @@ def main() -> None:
     p.add_argument("--trained-step", help="step of the trained run to score (with --eval-test)")
     args = p.parse_args()
 
-    def run_name(step: str) -> str:
-        return f"step_{step.replace('.', '_')}_{args.encoder}_{args.decoder}_{args.task}_{args.subset.replace('+', '')}_s{args.seed}"
-
-    run_id = run_name(args.step)
+    names = (args.encoder, args.decoder, args.task, args.subset, args.seed)
+    run_id = run_name(args.step, *names)
     if args.eval_test:
-        evaluate_test(args, run_id, CHECKPOINT_ROOT / "pangaea" / run_name(args.trained_step))
+        evaluate_test(args, run_id, run_dir(args.trained_step, *names))
         return
-    work_dir = CHECKPOINT_ROOT / "pangaea" / run_id
+    work_dir = run_dir(args.step, *names)
     work_dir.mkdir(parents=True, exist_ok=True)
     ov = overrides(args.task, args.encoder, args.decoder, args.subset, args.seed, args.epochs,
                    args.precision, work_dir)

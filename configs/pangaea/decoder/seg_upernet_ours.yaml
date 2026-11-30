@@ -1,0 +1,8 @@
+# Plan step 2.12(b) (Part 2c, D48): UPerNet + full-resolution ours features before the classifier (eoup.eval.pangaea_fusion).
+_target_: eoup.eval.pangaea_fusion.SegUPerNetFusion
+encoder: null
+num_classes: ${dataset.num_classes}
+finetune: ${finetune}
+channels: 512
+fusion: ours
+upsampler: C_base

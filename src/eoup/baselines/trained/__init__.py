@@ -10,6 +10,7 @@ import importlib
 import torch
 
 from eoup.baselines.trained.base import TrainedUpsampler
+from eoup.encoders.terramind import RUN_SUFFIX
 from eoup.paths import CHECKPOINT_ROOT
 
 METHODS = {"jafar": "jafar:JAFARUpsampler", "featup": "featup:FeatUpJBU", "uplift": "uplift:UPLiFTUpsampler"}
@@ -26,9 +27,9 @@ def build(name: str, dim: int, train: bool = False) -> TrainedUpsampler:
 
 
 def load_trained(run_id: str, checkpoint: str = "last.pt") -> TrainedUpsampler:
-    """A trained run from checkpoints/part2b/<run_id>/, frozen, in eval mode, without its
-    training-only modules."""
-    state = torch.load(CHECKPOINTS / run_id / checkpoint, map_location="cpu", weights_only=False)
+    """A trained run from checkpoints/part2b/<run_id><encoder suffix>/ (TerraMind-base runs end in
+    ``_base``, D49), frozen, in eval mode, without its training-only modules."""
+    state = torch.load(CHECKPOINTS / f"{run_id}{RUN_SUFFIX}" / checkpoint, map_location="cpu", weights_only=False)
     model = build(state["method"], state["dim"])
     missing, unexpected = model.load_state_dict(state["model"], strict=False)
     assert not missing and all(k.startswith(model.TRAIN_ONLY) for k in unexpected), (missing, unexpected)
