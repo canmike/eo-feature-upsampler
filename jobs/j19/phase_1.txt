@@ -1,0 +1,6 @@
+# J19 phase 1 (Part 2c test, after the G2c validation gate; EOUP_ENCODER=base): test caches (hard-linked inputs, base features),
+# then the D38 check that the test script reproduces the validation scores of the new heads (dry run).
+python scripts/cache_inputs.py --task biomassters --split test --allow-test --inputs-from cache/part1
+python scripts/cache_inputs.py --task sacrop --split test --allow-test --inputs-from cache/part1 && python scripts/cache_inputs.py --task ai4smallfarms --split test --allow-test --inputs-from cache/part1
+python scripts/cache_inputs.py --task mados --split test --allow-test --inputs-from cache/part1 && python scripts/cache_inputs.py --task cashew --split test --allow-test --inputs-from cache/part1
+python scripts/cache_inputs.py --task hlsburnscars --split test --allow-test --inputs-from cache/part1 && python scripts/evaluate_test.py --task hlsburnscars --methods nearest jafar featup uplift --split val --dry-run

@@ -26,39 +26,10 @@ from eoup.data.cache import WindowCache
 from eoup.data.tasks import TASKS
 from eoup.data.windows import WINDOW
 from eoup.encoders.terramind import ENCODER
+from eoup.eval.base_report import DECODER_OURS, METHODS, OURS, OUT, SUBSETS, label
 from eoup.eval.bootstrap import resample_weights, resampled_scores
 from eoup.eval.compare import NO_BOUNDARY, per_chip, scorer
 from eoup.paths import CACHE_ROOT, RESULTS_ROOT
-
-OUT = RESULTS_ROOT / "base_report"
-OURS, DECODER_OURS = "ours_C_base", "upernet_ours"
-
-# method -> (label, validation step); test steps are 2.9 (segmentation) / 2.10 (regression), 2.11 for the control
-METHODS = {
-    "nearest": ("No upsampling (nearest)", "1.4"),
-    "bilinear": ("Bilinear", "1.4"),
-    "guided_filter": ("Guided filter", "1.11"),
-    "jbu": ("Joint bilateral upsampling", "1.11"),
-    "anyup_paper": ("AnyUp (paper weights)", "1.10"),
-    "anyup_multi": ("AnyUp (multi-backbone weights)", "1.10"),
-    "naf": ("NAF", "1.13"),
-    "ua": ("Upsample Anything", "1.13"),
-    "jafar": ("JAFAR (trained for TerraMind-base)", "2.7"),
-    "featup": ("FeatUp (trained for TerraMind-base)", "2.7"),
-    "uplift": ("UPLiFT (trained for TerraMind-base)", "2.7"),
-    "rawcat_linear": ("Raw-band concat, linear head", "1.12"),
-    "rawcat_conv": ("Raw-band concat, conv head", "1.12"),
-    OURS: ("Ours (C_base), linear head", "2b.C"),
-    f"{OURS}_ctrl": ("Ours, another chip's guidance", None),
-    "upernet": ("UPerNet", "2.12"),
-    "upernet_raw": ("UPerNet + raw bands", "2.12"),
-    DECODER_OURS: ("UPerNet + ours", "2.12"),
-}
-ORACLES = {"oracle_nearest": "Perfect patch labels, nearest", "oracle_bilinear": "Perfect patch labels, bilinear"}
-SUBSETS = [("sen1floods11", "S2"), ("sen1floods11", "S1+S2"), ("sen1floods11", "S1"), ("mados", "S2"),
-           ("hlsburnscars", "S2"), ("cashew", "S2"), ("sacrop", "S2"), ("ai4smallfarms", "S2"),
-           ("biomassters", "S2"), ("biomassters", "S1+S2"), ("biomassters", "S1")]
-
 
 def seg_metrics(task: str) -> list[str]:
     names = [] if task in NO_BOUNDARY else ["boundary_F1_1px", "boundary_F1_2px", "boundary_precision_1px",
@@ -170,10 +141,6 @@ def summarize(task: str, subset: str, split: str, n_boot: int) -> tuple[pd.DataF
                          "score": point[a][j], "score_vs": point[b][j], "gain": point[a][j] - point[b][j],
                          "lo": lo, "hi": hi, "excludes_0": bool(lo > 0 or hi < 0)})
     return scores, pd.DataFrame(rows)
-
-
-def label(m: str) -> str:
-    return METHODS[m][0] if m in METHODS else ORACLES[m]
 
 
 def fmt_gain(r) -> str:
