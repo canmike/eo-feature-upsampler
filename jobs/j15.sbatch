@@ -9,9 +9,7 @@
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x_%j.out
 #
-# J12 (docs/PART2B_PLAN.md, package C, validation only): TerraMind-base. Phase 1 trains objective-A
-# runs A, C (AnyUp init), V3 (RGB-only guidance) and S1-only; phase 2 caches base features and the
-# released upsamplers; phase 3 trains the linear heads and filters. Run from the part2b-base worktree.
+# J15 (Part 2b C): BioMassters validation heads on TerraMind-base, completing J12 (D28: conv heads 20 epochs).
 #   sbatch jobs/j15.sbatch
 
 set -euo pipefail
