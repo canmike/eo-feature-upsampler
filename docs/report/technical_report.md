@@ -1,6 +1,6 @@
-# Feature Upsampling for Frozen Earth-Observation Foundation Models: Technical Report (Parts 1–2)
+# Feature Upsampling for Frozen Earth-Observation Foundation Models: Technical Report (Parts 1–2b)
 
-*Project: eo-feature-upsampler · Status: 2026-11-29, after gate G2 · Compute: JURECA-DC (JSC), account hai_1367*
+*Project: eo-feature-upsampler · Status: 2026-11-30, after the Part 2b test (D47) · Compute: JURECA-DC (JSC), account hai_1367*
 
 ## Abstract
 
@@ -24,7 +24,12 @@ We also evaluated released natural-image upsamplers, classical edge-aware filter
 
 Two of the five pre-registered success conditions (gate G2) failed. The project was stopped and written up.
 
-**Cost:** 32.6 billed H100 GPU-hours in total: 12.6 for Part 1 and 20.0 for Part 2.
+**Part 2b (extension).** Three additions, each scored once on test:
+- **Trained literature upsamplers.** JAFAR, FeatUp and UPLiFT, trained for TerraMind with their authors' code under our compute budget, are serious baselines. FeatUp wins on marine pollution and burn scars, and JAFAR is slightly better on biomass (0.16 Mg/ha). Our model stays clearly best on flood mapping.
+- **Two new Sentinel-2 datasets from GEO-Bench.** Applied without retraining, our frozen model helps on both. It meets the pre-registered minimum gain on SA-crop-type but not on cashew plantations.
+- **TerraMind-base.** Redoing the study on the larger encoder reproduces the main result. The model with AnyUp initialization is selected. Multispectral input clearly beats RGB-only input (the ablation missing in Part 2), and an upsampler trained on S1 only does not fix the S1 weakness.
+
+**Cost:** 120.1 billed H100 GPU-hours in total: 12.6 for Part 1, 20.0 for Part 2 and 87.5 for Part 2b.
 
 ---
 
@@ -42,8 +47,8 @@ Two of the five pre-registered success conditions (gate G2) failed. The project 
 **Way of working.**
 - **Gates.** The plan is split into parts separated by gates (G0, G1, G2). At each gate a report is written and the PI decides.
 - **No test before G2.** Every choice is made on validation, and the test split is locked in code until G2.
-- **Decision log.** Every deviation from the plan is logged with date, reason and approver: `docs/decisions.md`, D1–D39.
-- **Spending caps** set by the PI: 15 GPU-h for setup + Part 1, and 30 GPU-h for Part 2.
+- **Decision log.** Every deviation from the plan is logged with date, reason and approver: `docs/decisions.md`, D1–D47.
+- **Spending caps** set by the PI: 15 GPU-h for setup + Part 1, 30 GPU-h for Part 2, and 103 GPU-h for Part 2b.
 
 ## 2. Setup and infrastructure
 
@@ -65,6 +70,8 @@ Two of the five pre-registered success conditions (gate G2) failed. The project 
 | Biomass | BioMassters, single date | RMSE | S1, S2, S1+S2 | primary (regression) |
 | Burn scars | HLS Burn Scars, 30 m | mIoU | S2 | secondary |
 | Field boundaries | AI4SmallFarms | mIoU | S2 | secondary (uninformative) |
+| Cashew plantations (Part 2b) | GEO-Bench m-cashew-plant | mIoU | S2 (12 bands) | GEO-Bench primary (gap 42.6) |
+| Crop types (Part 2b) | GEO-Bench m-SA-crop-type | mIoU | S2 (12 bands) | GEO-Bench primary (gap 4.5) |
 
 Inventory and band mapping: `docs/data.md`.
 
@@ -92,6 +99,7 @@ Inventory and band mapping: `docs/data.md`.
 - **E0:** released AnyUp (paper and multi-backbone weights).
 - **NAF** and **Upsample Anything** (authors' code).
 - **Full decoders:** TerraMind-tiny + UPerNet, and UNet from scratch (1 seed).
+- **Trained literature upsamplers (Part 2b):** JAFAR, FeatUp (JBU) and UPLiFT, trained for TerraMind (§6.1).
 
 The released upsamplers take an RGB guidance image built from B4/B3/B2, clipped at 3000 DN (D18).
 
@@ -284,7 +292,143 @@ Both objectives use TerraMind's features as targets and AnyUp's loss (cosine + m
 
 **PI decision (D39):** stop experiments and write up Parts 1–2. Part 3 (transfer to other encoders) does not start. The paper draft is `docs/paper/draft.md`.
 
-## 6. Engineering issues found and fixed
+## 6. Part 2b: trained literature upsamplers, GEO-Bench, TerraMind-base
+
+**Plan.** [PART2B_PLAN.md](../PART2B_PLAN.md), approved 2026-11-29 (D40), cap 103 GPU-h.
+- **Packages:** (A) trained literature upsamplers, (B) two GEO-Bench datasets, (C) TerraMind-base.
+- **Gates:** packages A and B were judged on validation first (`docs/gates/G2b_AB.md`, D44). Package C had its own validation gate (`docs/gates/G1_base.md`, D46).
+- **Test:** all three were scored on test in one job (J16) with the D38 protocol (`docs/gates/G2b_test.md`).
+- **Second test evaluation:** G2's test of run A (§5) is unchanged. These scores are a second, separately reported evaluation.
+
+### 6.1 Trained literature upsamplers (package A, TerraMind-tiny)
+
+**Setup (D41).**
+- **Methods:** JAFAR, FeatUp (JBU variant) and UPLiFT, each with its authors' architecture, loss, optimizer and default length.
+- **What we supply:** our TerraMesh tiles, the frozen TerraMind-tiny backbone, and the RGB guidance image.
+- **Compute cap:** run A's training time (167 min on one H100).
+- **Training:** JAFAR ran 100k steps (51 min) and UPLiFT 40k (41 min). FeatUp hit the cap at 8,842 of its 29,572 default steps, because its objective runs the encoder five times per step.
+- **Not trained:** LoftUp, which needs SAM pseudo-labels for every training image.
+- **Code change:** FeatUp's compiled `AdaptiveConv` was replaced by an equivalent PyTorch sum, unit-tested against the C++ loop.
+
+**Test, gain over bilinear (main metric):**
+
+| Task, subset | JAFAR | FeatUp | UPLiFT | Run A |
+| --- | --- | --- | --- | --- |
+| Sen1Floods11 S2 | +0.75 | +1.08* | +1.67* | **+3.49*** |
+| Sen1Floods11 S1+S2 | +0.55 | **+3.04*** | +0.96 | +2.73* |
+| MADOS | +1.23 | **+4.31*** | −1.35 | +1.80 |
+| BioMassters S2 (RMSE) | **−6.09*** | −2.15* | −5.37* | −5.93* |
+| BioMassters S1+S2 (RMSE) | **−5.94*** | −2.16* | −5.09* | −5.58* |
+| HLS (secondary) | −2.52* | **+1.18*** | +0.03 | −0.09 |
+
+**Run A against the trained methods:**
+- **Sen1Floods11 S2:** run A beats all three (+1.8 to +2.7 mIoU*). Its boundary F1 is far higher (+33.7 over bilinear, against +1.2 to +26.3).
+- **FeatUp:**
+  - it ties with run A on Sen1Floods11 S1+S2 in mIoU, but gains only +2.5 BF1 to run A's +29.9;
+  - it is ahead on MADOS (−2.5 for run A, n.s.) and on HLS (−1.3* for run A).
+- **JAFAR** is slightly better on BioMassters: 0.16 (S2) and 0.36 (S1+S2) Mg/ha, both significant.
+
+**G2 condition 3 against the trained methods:** it fails against JAFAR on BioMassters S2. On validation the same difference (0.10) was not significant. All other comparisons pass.
+
+Full table: `docs/paper/tables/tab_trained_upsamplers.md`.
+
+### 6.2 GEO-Bench segmentation (package B)
+
+**Tasks (D42).** The two GEO-Bench segmentation tasks that match TerraMind's sensors:
+- **m-cashew-plant:** Benin; 1,350 / 400 / 50 chips (train / val / test).
+- **m-SA-crop-type:** South Africa; 3,000 / 1,000 / 1,000 chips.
+
+The other four GEO-Bench segmentation tasks are sub-metre aerial imagery and were excluded.
+
+**Data handling:**
+- **Reading:** the original zip files are read in place, with one handle per process (a shared handle corrupted reads in forked workers).
+- **Labels:** "no data" (and cashew's "uncertain") are ignored.
+- **SA-crop units:** its 8-bit S2 values are read as reflectance × 255. With this, the atmosphere-dominated bands agree with m-cashew-plant.
+- **Pre-registered minimum gains:** 4.26 mIoU (cashew) and 0.45 (SA-crop), by the G0 rule.
+
+**Test** (run A frozen, never trained on these data):
+
+| Method | Cashew mIoU | Cashew BF1 | SA-crop mIoU | SA-crop BF1 |
+| --- | --- | --- | --- | --- |
+| Bilinear | 27.5 | 32.0 | 27.0 | 10.1 |
+| Best released upsampler | 29.8 (NAF) | 67.0 (UA) | 28.2 (AnyUp) | 13.8 (NAF) |
+| UPLiFT (trained) | 29.4 | 53.0 | 29.5 | 16.4 |
+| Raw-band concat (linear) | 30.8 | 56.1 | 27.1 | 10.6 |
+| **Run A** | 30.3 | 66.7 | 28.8 | 13.5 |
+| Raw-band concat + conv head | 44.1 | 68.3 | 34.8 | 13.6 |
+| TerraMind-tiny + UPerNet | 81.5 | — | 37.0 | — |
+| UNet (scratch) | 95.6 | — | 33.4 | — |
+
+**Results against the pre-registered rule:**
+- **SA-crop passes:** +1.83* over bilinear (minimum 0.45) and +1.73* over raw-band concatenation.
+- **Cashew fails:** +2.76* is below the 4.26 minimum, and run A is −0.52* against raw-band concatenation. Its boundaries are far sharper (+34.7 BF1).
+
+**Decoders dominate cashew.** Every linear-head method stays near 30 mIoU there, while UPerNet and UNet reach 81–96. The task is decided by the decoder, not by feature resolution.
+
+### 6.3 TerraMind-base (package C)
+
+**Setup (D43).**
+- **Pipeline:** Part 1's evaluation repeated with the 768-d TerraMind-base features. Windows and Upsample Anything kernels are unchanged, because they depend only on the image.
+- **Four objective-A runs**, 60k steps each, on one node (189–200 min):
+
+  | Run | Init | Input | Training data |
+  | --- | --- | --- | --- |
+  | A_base | random | S1 + S2 | S2 or S1+S2 |
+  | C_base | AnyUp | S1 + S2 | S2 or S1+S2 |
+  | V3_base | random | RGB only | S2 or S1+S2 |
+  | S1_base | random | S1 + S2 | S1 only (the G1 fallback) |
+
+**Selection on validation (G1-base, D46):**
+
+| Comparison | Result |
+| --- | --- |
+| C_base vs A_base (step 2.5 score) | C_base 1.94 [1.17, 2.69] vs 1.71; difference −0.23 [−0.42, −0.07] for A_base |
+| A_base vs V3_base: multispectral vs RGB-only, same init and objective | Multispectral better on 5 of 6 subsets: Sen1Floods11 S2 +2.3* mIoU and +10.0* BF1; BioMassters S2 −0.61* RMSE; HLS +0.75*; MADOS n.s. |
+| S1_base vs C_base, on the S1 subsets | S1_base slightly worse: −0.10* in normalized gain |
+
+**What the selection shows:**
+- **The step 2.6 question is answered:** under objective A, multispectral input beats RGB-only input. Under objective B, on tiny, the two input variants tied.
+- **Training on S1 only does not fix the S1 weakness.**
+- **C_base was frozen** (`results/step_2_8_freeze_base.json`).
+
+**Test (C_base, TerraMind-base):**
+
+| Task, subset | C_base | vs bilinear | vs raw-band (linear) | vs best released | vs best filter | BF1 vs bilinear |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sen1Floods11 S2 | 88.37 | **+3.48*** | **+0.59*** | **+2.02*** | **+2.76*** | **+36.5*** |
+| Sen1Floods11 S1+S2 | 87.19 | **+2.83*** | −0.95* | **+1.36*** | **+2.22*** | **+32.8*** |
+| Sen1Floods11 S1 | 80.64 | **+1.60*** | −0.09 | — | −0.37* | **+23.9*** |
+| MADOS | 72.29 | **+1.95*** | **+1.95*** | −0.03 | +1.40 | — |
+| BioMassters S2 (RMSE) | 48.76 | **−6.19*** | **−0.70*** | **−1.51*** | **−1.59*** | — |
+| BioMassters S1+S2 (RMSE) | 47.86 | **−5.82*** | **−0.25*** | **−1.13*** | **−1.25*** | — |
+| BioMassters S1 (RMSE) | 57.44 | −0.72* | +0.58* (worse) | — | +0.27* (worse) | — |
+| HLS (secondary) | 78.20 | +0.30* | +0.26* | −0.19* | −0.12 | +9.1* |
+
+**Compared with tiny:**
+- **Where base does better:**
+  - C_base now significantly beats raw-band concatenation (linear) on Sen1Floods11 S2 and MADOS.
+  - On MADOS it also beats raw bands with a conv head (66.5) and TerraMind-base + UPerNet (70.4).
+- **What stays the same:**
+  - S1-only inputs are weak (C_base loses to joint bilateral on both S1 subsets);
+  - raw bands with a conv head stay far ahead on Sen1Floods11 (91.5) and BioMassters (42.1 RMSE).
+
+**G2 conditions on base:**
+
+| Condition | Result |
+| --- | --- |
+| 1 | Not met: Sen1Floods11 S1+S2 loses to raw-band concat; MADOS's lower bound (0.19) is below its 0.7 minimum |
+| 2 | Holds |
+| 3 | Holds |
+| 4 | Holds |
+| 5 | Not evaluated: our model with a conv head (step 2.12a) was not run on base (D47) |
+
+**GEO-Bench on base:**
+- **SA-crop:** C_base passes the rule (+1.55* over bilinear; +1.46* over raw-band concat). With 38.45 mIoU it is the best linear-head method, above raw bands with a conv head (37.5).
+- **Cashew:** it fails as on tiny (+3.41*, below the 4.26 minimum; −0.61* vs raw-band concat).
+
+Tables: `docs/paper/tables/tab_test_scores_base.md`, `tab_g2_conditions_base.md`, `tab_geobench_*.md`.
+
+## 7. Engineering issues found and fixed
 
 Each issue was reported at the time; none affects the final numbers.
 
@@ -304,42 +448,48 @@ Each issue was reported at the time; none affects the final numbers.
 - **S1 guidance for the classical filters indexed the batch instead of the bands.** This invalidated the S1-only filter results of J2, which were rerun in J3 (D27).
 - **Batched `torch.linalg.solve` on ~10⁵ tiny systems corrupted GPU memory;** replaced by closed-form inverses.
 - **Run records took the git commit at the end of a run;** they now take it at the start.
+- **Part 2b: forked DataLoader workers shared one GEO-Bench zip handle** and read corrupt data. Caught at once ("Bad magic number"); the job was cancelled after 6 min and the reader now opens one handle per process.
+- **Part 2b: the TerraMind-base BioMassters conv heads were launched at 80 epochs** instead of D28's 20. The job was cancelled and the heads rerun (D45, 4.4 GPU-h).
+- **Part 2b: `train_heads.py --methods` tried S1-only subsets for image-guided methods** without S1 caches. Fixed by skipping uncached methods; the affected heads were rerun.
 
 **Budget overrun in Part 1:** Upsample Anything's per-image fitting ran 2.4× slower than estimated. J2 hit its time limit; lost runs were recovered in J3 and the BioMassters conv heads trained for 20 instead of 80 epochs (D28).
 
-## 7. Compute
+## 8. Compute
 
 | Part | Jobs | Billed GPU-h | Cap |
 | --- | --- | --- | --- |
 | Setup + Part 1 | J1 (incl. 2 failed attempts), J2, J3 | 12.6 | 15 |
 | Part 2 | J4 (smoke), J5 (training), J7 (test), J8 (decoder fix) | 20.0 | 30 |
-| **Total** | | **32.6** (≈ 522 core-h) | |
+| Part 2b, A + B (validation) | J9 (smoke), J10 (incl. a cancelled attempt), J13, J14 | 27.2 | 25 |
+| Part 2b, C (TerraMind-base, validation) | J11 (smoke), J12, J15 | 37.6 | 65 |
+| Part 2b, test (A, B and C) | J16 | 22.7 | (in A–C) |
+| **Total** | | **120.1** (≈ 1,920 core-h) | |
 
+- Part 2b stayed within its 103 GPU-h total (87.5). Package A + B overran its own share by 2.2 GPU-h, because Upsample Anything's test-time fits on 1,000 SA-crop chips took 2 h.
 - Downloads, data preparation and figures ran on the login node at no GPU cost.
-- About 4,500 core-h remain on the shared account.
+- About 3,600 core-h remained on the shared account on 2026-11-30.
 
-## 8. Conclusions, limitations and future work
+## 9. Conclusions, limitations and future work
 
 **Findings:**
 1. **Headroom exists.** Bilinear upsampling of frozen TerraMind features leaves large headroom on flood mapping, marine pollution, burn scars and biomass, but not on thin field boundaries.
 2. **Released natural-image upsamplers transfer only weakly**, though they do use the image.
-3. **A trained, modality-aware upsampler is the best feature upsampler** we tested for frozen TerraMind. With S2 guidance it beats bilinear, classical filters and released upsamplers. It gives the best linear-head biomass result and very large boundary-F1 gains.
-4. **Raw-band concatenation is a baseline that feature-upsampling papers must report.** For spectrally separable classes such as flood water, the raw pixel values give a linear head most of what an upsampler adds. With a convolutional head, raw-band concatenation is stronger still.
-5. **Check every modality before choosing a training objective.** The objective must match properties of the encoder's features for each modality. Magnification consistency fails for S1, and S1-only inputs indeed gained least.
+3. **A trained, modality-aware upsampler is the best feature upsampler on flood mapping**, for both TerraMind-tiny and TerraMind-base. With S2 guidance it beats bilinear, classical filters and released upsamplers, with very large boundary-F1 gains. Against literature upsamplers trained for TerraMind under the same compute, the picture is mixed: FeatUp is better on marine pollution and burn scars, and JAFAR slightly better on biomass.
+4. **The result transfers.** The frozen upsampler helps on two new Sentinel-2 datasets it never saw (GEO-Bench). On the larger TerraMind-base it reproduces the tiny results and beats raw-band concatenation on more tasks.
+5. **Raw-band concatenation is a baseline that feature-upsampling papers must report.** For spectrally separable classes such as flood water, the raw pixel values give a linear head most of what an upsampler adds. With a convolutional head, raw-band concatenation is stronger still.
+6. **Check every modality before choosing a training objective.** The objective must match properties of the encoder's features for each modality. Magnification consistency fails for S1, and S1-only inputs indeed gained least. Training on S1 alone does not fix this (TerraMind-base).
+7. **Multispectral guidance matters** under the winning objective: an RGB-only input layer loses 2.3 mIoU and 10 BF1 on flood mapping (TerraMind-base, validation).
 
 **Limitations:**
-- one encoder (TerraMind-tiny);
-- no trained literature upsamplers (FeatUp, JAFAR, UPLiFT);
-- the RGB-vs-multispectral ablation was run only under the losing objective;
+- one encoder family (TerraMind tiny and base);
+- trained literature upsamplers were capped at run A's compute: FeatUp reached only 30% of its default length, and LoftUp was not trained;
+- the RGB-vs-multispectral ablation under objective A was run on TerraMind-base only;
+- the shuffled-guidance control and the conv-head comparison (steps 2.11a, 2.12a) were not run on TerraMind-base;
+- the cashew test split has only 50 chips, and on cashew the decoder, not feature resolution, decides the score;
 - 60k instead of 100k training steps;
 - 1-seed decoder references;
 - AI4SmallFarms is uninformative for linear heads;
 - the BioMassters S1 product is undocumented.
-
-**Next experiments (Part 2b, approved 2026-11-29, D40; [PART2B_PLAN.md](../PART2B_PLAN.md)):**
-1. Trained literature upsamplers (JAFAR, FeatUp-JBU, UPLiFT) trained for TerraMind-tiny under run A's compute.
-2. Two more Sentinel-2 segmentation datasets from GEO-Bench (m-cashew-plantation, m-SA-crop-type).
-3. The whole study redone on TerraMind-base, including the objective-A RGB-only ablation and an S1-only upsampler.
 
 **Future work:**
 1. **Transfer to THOR, Prithvi and DOFA.** Train our upsampler on each encoder and test it on the same encoder (the diagonal of an encoder × encoder matrix). Then apply each trained upsampler, frozen, to the other encoders (off-diagonal). The feature-unification layer accepts any feature dimension, so no new parameters are needed. Rough cost: 60–80 GPU-h.
@@ -349,12 +499,12 @@ Each issue was reported at the time; none affects the final numbers.
 
 | What | Where |
 | --- | --- |
-| Research plan; scoped Part 2 plan | `docs/RESEARCH_PLAN.md`, `docs/PART1_PLAN.md`, `docs/PART2_PLAN.md` |
-| Decision log (D1–D39) | `docs/decisions.md` |
-| Gate reports | `docs/gates/G0.md`, `G1.md`, `G2.md` |
+| Research plan; scoped Part 2 and 2b plans | `docs/RESEARCH_PLAN.md`, `docs/PART1_PLAN.md`, `docs/PART2_PLAN.md`, `docs/PART2B_PLAN.md` |
+| Decision log (D1–D47) | `docs/decisions.md` |
+| Gate reports | `docs/gates/G0.md`, `G1.md`, `G2.md`, `G2b_AB.md`, `G1_base.md`, `G2b_test.md` |
 | Data inventory | `docs/data.md` |
 | Paper draft, figures, tables | `docs/paper/` |
 | Run records, metrics, per-chip counts | `results/runs/`, `results/metrics/`, `results/per_chip/` |
-| Gate tables | `results/g0/`, `results/g1/`, `results/g2/` |
-| Frozen model record | `results/step_2_8_freeze.json` |
+| Gate tables | `results/g0/`, `results/g1/`, `results/g2/`; Part 2b: `results/g2b_ab/`, `results/g1_base/`, `results/g2_base/`, `results/g2b_test/`, `results/g2b_test_base/` |
+| Frozen model records | `results/step_2_8_freeze.json` (tiny, run A), `results/step_2_8_freeze_base.json` (base, C_base) |
 | Code | `src/eoup/` (data, encoders, upsamplers, baselines, eval), `scripts/` (one per step), `jobs/` |

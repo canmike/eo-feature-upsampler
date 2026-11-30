@@ -1,4 +1,4 @@
-"""Figures and tables of the Parts 1-2 write-up, from the committed result CSVs only.
+"""Figures and tables of the Parts 1-2 and Part 2b write-up, from the committed result CSVs only.
 
     python scripts/make_paper_assets.py      # -> docs/paper/figures/*.png, docs/paper/tables/*.md
 
@@ -130,6 +130,40 @@ def tables() -> None:
     pd.read_csv(RESULTS_ROOT / "g2" / "conditions.csv").to_markdown(t / "tab_g2_conditions.md", index=False)
 
 
+def ci(row: pd.Series) -> str:
+    star = "*" if row.lo > 0 or row.hi < 0 else ""
+    return f"{row.gain:+.2f}{star} [{row.lo:+.2f}, {row.hi:+.2f}]"
+
+
+def part2b_tables() -> None:
+    """Part 2b (test): trained literature upsamplers, GEO-Bench, TerraMind-base (D40-D47)."""
+    t = OUT / "tables"
+    main_metrics = ["mIoU", "RMSE"]
+    # trained literature upsamplers vs bilinear and run A vs each (TerraMind-tiny, test)
+    g = pd.read_csv(RESULTS_ROOT / "g2b_test" / "gains.csv")
+    g = g[g.metric.isin(main_metrics) & ~g.task.isin(["cashew", "sacrop", "ai4smallfarms"])]
+    g = g[((g.comparison == "vs_bilinear") & g.method.isin(["jafar", "featup", "uplift", "ours_A"]))
+          | g.comparison.isin(["ours_vs_jafar", "ours_vs_featup", "ours_vs_uplift"])]
+    g = g.assign(ci=g.apply(ci, axis=1), col=g.comparison.where(g.comparison != "vs_bilinear", g.method + " vs bilinear"))
+    g.pivot_table(index=["task", "subset", "metric"], columns="col", values="ci", aggfunc="first").to_markdown(
+        t / "tab_trained_upsamplers.md")
+    # GEO-Bench: absolute test mIoU and boundary F1, both encoders, decoder references
+    from eoup.eval.records import load_metrics
+    m = load_metrics()
+    m = m[(m.split == "test") & m.task.isin(["cashew", "sacrop"]) & m.metric.isin(["mIoU", "boundary_F1_1px"])]
+    m.groupby(["encoder", "method", "task", "metric"]).value.mean().unstack(["task", "metric"]).round(2).to_markdown(
+        t / "tab_geobench_test.md")
+    for enc in ("", "_base"):
+        pd.read_csv(RESULTS_ROOT / f"g2b_test{enc}" / "geobench.csv").to_markdown(t / f"tab_geobench_rule{enc}.md", index=False)
+    # TerraMind-base: selection (validation), test scores and G2 conditions
+    pd.read_csv(RESULTS_ROOT / "g1_base" / "selection.csv").round(2).to_markdown(t / "tab_selection_base.md", index=False)
+    s = pd.read_csv(RESULTS_ROOT / "g2_base" / "scores.csv")
+    s = s[s.metric.isin([*main_metrics, "boundary_F1_1px"])]
+    s.pivot_table(index=["task", "subset", "metric"], columns="method", values="mean").round(2).to_markdown(
+        t / "tab_test_scores_base.md")
+    pd.read_csv(RESULTS_ROOT / "g2_base" / "conditions.csv").to_markdown(t / "tab_g2_conditions_base.md", index=False)
+
+
 def main() -> None:
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
@@ -137,6 +171,7 @@ def main() -> None:
     fig_main(g)
     fig_boundary(g)
     tables()
+    part2b_tables()
     print("written:", sorted(p.name for p in (OUT / "figures").iterdir()), sorted(p.name for p in (OUT / "tables").iterdir()))
 
 
