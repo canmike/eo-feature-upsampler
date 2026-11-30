@@ -1,0 +1,27 @@
+{
+  "run_id": "step_1_8_reachability_anyup_mados_S2_s2_base",
+  "step": "1.8",
+  "method": "reachability_anyup",
+  "encoder": "terramind_base",
+  "seed": 2,
+  "config": {
+    "window": "AnyUp window_ratio=0.1 (<=5x5 patches)",
+    "head": "step 1.4 bilinear"
+  },
+  "git": {
+    "commit": "6d197c092dae6717dcc73d3b3ea4b2cb082d7fbe",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-11-30T04:39:27",
+  "end": "2026-11-30T04:39:27",
+  "wall_seconds": 0.048670053482055664,
+  "host": "jrc0915",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 24.745880576
+  }
+}

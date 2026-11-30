@@ -1,0 +1,14 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,mIoU,80.36404741416774
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,accuracy,95.84687646666806
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,IoU_0,95.49590927789305
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,precision_0,96.45806618451822
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,recall_0,98.96626372311864
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,F1_0,97.69606906929982
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,IoU_1,65.23218555044245
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,precision_1,89.44253212266963
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,recall_1,70.67391250913366
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,F1_1,78.95820700202289
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,IoU_main,65.23218555044245
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,boundary_F1_1px,41.89197691026062
+step_2b_C_ours_S1_base_sen1floods11_S1_s0_base,2b.C,ours_S1_base,terramind_base,sen1floods11,val,S1,0,boundary_F1_2px,51.351432825251045
