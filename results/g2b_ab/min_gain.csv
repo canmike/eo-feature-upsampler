@@ -1,0 +1,3 @@
+task,ceiling_mIoU,bilinear_mIoU,gap,min_gain,primary
+cashew,57.438,34.154,42.562,4.256,True
+sacrop,95.506,29.279,4.494,0.449,True

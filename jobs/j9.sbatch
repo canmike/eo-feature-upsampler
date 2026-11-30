@@ -18,5 +18,5 @@ export OMP_NUM_THREADS=4
 LOG="logs/j9_${SLURM_JOB_ID}"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 python scripts/gpu_queue.py jobs/j9/phase_1.txt --gpus 4 --log-dir "$LOG"
-for f in "$LOG"/*.log; do echo "== $f"; grep -E "it_per_s|done|Error|error" "$f" | tail -4; done
+for f in "$LOG"/*.log; do echo "== $f"; grep -E "it_per_s|done|Error|error" "$f" | tail -4 || true; done
 echo "=== done $(date +%T)"
