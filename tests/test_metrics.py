@@ -32,6 +32,23 @@ def test_seg_metrics_match_sklearn(c):
         assert m[f"recall_{k}"] == pytest.approx(100 * rec[k])
         assert m[f"F1_{k}"] == pytest.approx(100 * f1[k])
     assert m["IoU_main"] == pytest.approx(m["IoU_1"])
+    assert m["mF1"] == pytest.approx(100 * f1.mean())
+    assert m["F1_main"] == pytest.approx(m["F1_1"])
+
+
+def test_f1_of_a_class_never_predicted_is_zero():
+    """A labelled class that is never predicted counts as F1 = 0 in mF1 (as IoU = 0 in mIoU);
+    a class absent from labels and predictions is left out of both."""
+    scorer = SegScorer(num_classes=3, ignore_index=-1)
+    target = torch.tensor([[0, 0, 1, 1]])
+    pred = torch.tensor([[0, 0, 0, 0]])                  # class 1 never predicted, class 2 absent
+    m = scorer.metrics(scorer.counts(pred, target))
+    assert m["F1_1"] == 0.0 and np.isnan(m["F1_2"])
+    f1_0 = 2 * 2 / (2 + 4)
+    assert m["mF1"] == pytest.approx(100 * (f1_0 + 0.0) / 2)
+    for k in (0, 1):                                      # Dice identity, per class
+        iou = m[f"IoU_{k}"] / 100
+        assert m[f"F1_{k}"] / 100 == pytest.approx(2 * iou / (1 + iou))
 
 
 def test_boundary_f1_perfect_and_shifted():

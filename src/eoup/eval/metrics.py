@@ -71,16 +71,22 @@ class SegScorer:
             iou = tp / (true_n + pred_n - tp)
             prec = tp / pred_n
             rec = tp / true_n
-            f1 = 2 * prec * rec / (prec + rec)
-        out = {"mIoU": float(np.nanmean(iou) * 100), "accuracy": float(tp.sum() / cm.sum() * 100)}
+            # Dice form: 0 for a class that is labelled but never predicted (or the reverse),
+            # NaN only when the class is absent from both, exactly like IoU; F1 = 2 IoU / (1 + IoU).
+            f1 = 2 * tp / (true_n + pred_n)
+        out = {"mIoU": float(np.nanmean(iou) * 100), "mF1": float(np.nanmean(f1) * 100),
+               "accuracy": float(tp.sum() / cm.sum() * 100)}
         for k in range(c):
             out |= {f"IoU_{k}": iou[k] * 100, f"precision_{k}": prec[k] * 100,
                     f"recall_{k}": rec[k] * 100, f"F1_{k}": f1[k] * 100}
         if self.main_class is not None:
             out["IoU_main"] = iou[self.main_class] * 100
+            out["F1_main"] = f1[self.main_class] * 100
         b = counts[c * c:].reshape(len(self.tolerances), 4)
         for r, (pb, pm, tb, tm) in zip(self.tolerances, b):
             p_, r_ = (pm / pb if pb else np.nan), (tm / tb if tb else np.nan)
+            out[f"boundary_precision_{r}px"] = p_ * 100
+            out[f"boundary_recall_{r}px"] = r_ * 100
             out[f"boundary_F1_{r}px"] = 2 * p_ * r_ / (p_ + r_) * 100 if p_ + r_ else 0.0
         return {k: float(v) for k, v in out.items()}
 
