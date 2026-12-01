@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_uplift_mados_S2_s1_base",
+  "step": "2.9",
+  "method": "uplift",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "c13449f968576ac61bc6c4d79f9a88b49720196c",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T10:00:04",
+  "end": "2026-12-01T10:00:04",
+  "wall_seconds": 0.07842683792114258,
+  "host": "jrc0922",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 14.374176256
+  }
+}

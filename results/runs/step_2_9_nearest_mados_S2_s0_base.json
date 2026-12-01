@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_nearest_mados_S2_s0_base",
+  "step": "2.9",
+  "method": "nearest",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "c13449f968576ac61bc6c4d79f9a88b49720196c",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T09:57:35",
+  "end": "2026-12-01T09:57:35",
+  "wall_seconds": 0.09224677085876465,
+  "host": "jrc0922",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 1.34992896
+  }
+}

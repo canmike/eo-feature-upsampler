@@ -3,7 +3,7 @@
 
   fig_bf1_<split>.png        boundary F1 (1 px) of every method per task; ours highlighted, the
                              best prediction without upsampling (perfect patch labels) as a line
-  fig_bf1_vs_miou_<split>.png  gain over bilinear in boundary F1 against the gain in mIoU
+  fig_bf1_vs_miou_<split>.png  gain over bilinear in boundary F1 against the gain in mIoU (linear heads)
   fig_biomass_quintiles_<split>.png  BioMassters RMSE per target quintile
 
 Colours: our method in the first categorical slot, every other method neutral grey; the
@@ -55,7 +55,7 @@ def bf1_figure(scores: pd.DataFrame, split: str) -> None:
         for y, (m, v) in enumerate(zip(s.method, s.value)):
             if m in HIGHLIGHT:
                 ax.annotate(f"{v:.1f}", (v, y), xytext=(5, 0), textcoords="offset points", va="center",
-                            fontsize=7, color=TEXT)
+                            fontsize=7, color=TEXT, bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none"})
         ax.set_title(title, fontsize=9, color=TEXT, loc="left")
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
@@ -76,7 +76,7 @@ def bf1_vs_miou_figure(gains: pd.DataFrame, split: str) -> None:
     fig, axes = plt.subplots(1, len(BF1_PANELS), figsize=(3.0 * len(BF1_PANELS), 3.0))
     for ax, (task, subset, title) in zip(axes, BF1_PANELS):
         s = g[(g.task == task) & (g.subset == subset)].pivot_table(index="method", columns="metric", values="gain")
-        s = s.drop(index=[m for m in s.index if m.startswith("oracle")], errors="ignore")
+        s = s.drop(index=[m for m in s.index if m.startswith(("oracle", "upernet"))], errors="ignore")  # linear heads only
         if s.empty or "boundary_F1_1px" not in s:
             continue
         colors = [HIGHLIGHT.get(m, GREY) for m in s.index]

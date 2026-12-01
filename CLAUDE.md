@@ -203,3 +203,8 @@ corrupt results.
   timestamps from the zarr files.
 - **`torch.linalg.solve` on ~10^5+ tiny batched systems corrupted GPU memory** (NaNs appeared
   in its *inputs*). Use closed-form inverses for 2x2/3x3 (`eoup.baselines.filters`).
+- **Feature caches of another encoder need no data reading:** windows, inputs, labels, RGB, control partners and
+  sampled pixels depend only on the data and seed 0. `cache_inputs.py --inputs-from cache/part1` hard-links them and
+  computes only the new encoder's features (seconds per split; D49).
+- **UPLiFT at 768-d (TerraMind-base) needs ~5 GB per 224 window at inference;** the 32-tile sanity check ran out of
+  memory (J17). Trained literature methods run in chunks of 4 windows (`FeatureSource`), `cache_upsampled --batch 4`.
