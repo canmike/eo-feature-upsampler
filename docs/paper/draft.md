@@ -1,325 +1,280 @@
-# Feature upsampling for frozen Earth-observation foundation models: what transfers, what helps, and a baseline that is hard to beat
+# Sharper boundaries from frozen Earth-observation foundation models with a modality-aware feature upsampler
 
-*Draft, 2026-11-30 (Parts 1–2b). All numbers are generated from `results/` by `scripts/make_paper_assets.py`. The decisions behind every choice are in `docs/decisions.md` (D1–D47) and the gate reports in `docs/gates/`.*
+*Draft, 2026-12-01: rewritten for TerraMind-base and a boundary-F1 framing (D51). Numbers come from `results/base_report/` (`scripts/base_report_summary.py`). The full record is [docs/report/base_boundary_report.md](../report/base_boundary_report.md); decisions are in `docs/decisions.md` (D1–D51). The previous TerraMind-tiny draft is in git history (commit 9db25e5).*
 
 ## Abstract
 
-Frozen Earth-observation (EO) foundation models describe each 16×16-pixel patch with one vector. Dense tasks such as flood mapping or biomass estimation need one prediction per 10 m pixel.
+Frozen Earth-observation (EO) foundation models describe each 16×16-pixel patch with one feature vector. A linear probe on those features, the usual way such models are evaluated, can therefore place class boundaries only on a 16-px grid, or blur them by bilinear interpolation.
 
-**Can a learned feature upsampler recover pixel-level detail?** Such upsamplers take the coarse feature map plus the full-resolution image and output one feature per pixel. We study this for TerraMind (tiny and base) on five PANGAEA tasks and two GEO-Bench tasks, with Sentinel-1 radar and Sentinel-2 optical input.
+We train a **modality-aware feature upsampler** for frozen TerraMind-base:
+- AnyUp's architecture, with separate Sentinel-2 and Sentinel-1 input layers;
+- trained without labels on TerraMesh tiles, with the encoder's own features as targets;
+- evaluated on five segmentation datasets (flood mapping, burn scars, marine pollution, two GEO-Bench crop datasets) and one regression dataset (biomass).
 
-**Diagnostics.** We first measure how much a better upsampler could gain at most, and test whether TerraMind's features are valid training targets. Released upsamplers built for natural-image encoders (AnyUp, NAF, Upsample Anything) help only a little.
+We lead with **boundary F1 (BF1)** and report mIoU, the pixel F-score and the regression errors alongside.
 
-**Method.** We then train a modality-aware variant of AnyUp with separate Sentinel-1 and Sentinel-2 input layers. It learns from unlabeled TerraMesh tiles, with TerraMind's own features as targets. A crop-magnification objective clearly beats a shifted-window objective (validation).
+**Results** (test; linear heads; 3 seeds; 95% paired-bootstrap intervals):
+- **BF1 rises over bilinear upsampling on every task,** by up to +36.6 [31.7, 40.3] on flood mapping, where BF1 reaches 66.3. A perfect patch-level prediction reaches only 22.5 there.
+- **On flood mapping it beats every alternative:** literature upsamplers retrained for the same encoder (JAFAR, FeatUp, UPLiFT), released natural-image upsamplers and classical edge-aware filters.
+- **Elsewhere it ties or trails slightly.** It ties the best alternative on burn scars, and is 2–4 BF1 behind on cashew plantations (while 5–7 mIoU ahead) and 1 BF1 behind on crop types.
+- **The sharpness comes from the guidance image:** with another chip's image, flood-mapping BF1 falls to the bilinear level.
+- **Its main failure is false edges** on burn scars and crop types.
+- **Biomass:** RMSE falls by 6.2 Mg/ha.
 
-**Test results (linear heads, 3 seeds, 95% bootstrap intervals).** Against bilinear upsampling:
-- **Flood mapping with S2:** +3.5 mIoU [1.9, 4.9] and +34 boundary F1.
-- **Biomass:** 5.9 Mg/ha lower RMSE [5.8, 6.1].
-- **Released upsamplers and classical edge-aware filters:** beaten by 1.7–2.8 mIoU on floods (S2 and S1+S2).
+**Two reference points.** Raw input bands with a small convolutional head remain ahead on flood mapping and cashew. A full UPerNet decoder draws sharper boundaries than any linear head, and our features add only about 1 BF1 to it.
 
-**Against stronger baselines:**
-- **Trained literature upsamplers.** FeatUp, JAFAR and UPLiFT, trained for TerraMind with the authors' code and our compute budget, are competitive. Ours remains best on flood mapping, but FeatUp is better on marine pollution and burn scars, and JAFAR slightly better on biomass.
-- **Raw-band concatenation.** A linear head on bilinear features concatenated with the raw input bands matches or beats our upsampler in flood mIoU on TerraMind-tiny (S2: −0.5 n.s.; S1+S2: +3.0). Our upsampler leads on boundaries, and with a small convolutional head the raw-band baseline is stronger still.
-
-**Generalization:**
-- **New datasets.** Without retraining, the frozen upsampler improves two GEO-Bench Sentinel-2 datasets (+1.8 and +2.8 mIoU over bilinear).
-- **A larger encoder.** Retrained for TerraMind-base, it reproduces the tiny results, and now beats raw-band concatenation on flood mapping (S2) and marine pollution.
-- **Multispectral guidance.** It beats RGB-only guidance by 2.3 mIoU on flood mapping (TerraMind-base, validation).
-
-**Recommendation:** EO upsampler papers should report raw-band concatenation alongside bilinear upsampling.
+**Recommendation:** EO feature-upsampling work should report boundary metrics, a no-upsampling floor, a raw-band baseline and a decoder reference.
 
 ## 1. Introduction
 
-- **The gap.** Geospatial foundation models such as TerraMind are pretrained on 224–256 px inputs with 16-px patches and are increasingly used frozen. For segmentation and pixel-wise regression, their 14×14 feature map must be brought back to 224×224.
-- **What benchmarks do now.** PANGAEA-style protocols either upsample bilinearly or train a full decoder (UPerNet).
-- **What vision offers.** Task-agnostic feature upsamplers (FeatUp, JAFAR, LoftUp, AnyUp, NAF, Upsample Anything) use the high-resolution image to place feature boundaries. They are trained or designed for RGB images and natural-image encoders.
+**Frozen EO encoders are evaluated with light heads.** Geospatial foundation models such as TerraMind are increasingly used frozen. Benchmarks such as PANGAEA probe them with light heads or train a full decoder. For dense tasks, the 14×14 patch features of a 224-px window must be brought to 224×224, usually by bilinear interpolation.
 
-We ask four questions:
-1. **Headroom.** How much can better upsampling improve each task at all, and how much can an upsampler that averages patch features reach with a linear head?
-2. **Transfer.** Do released natural-image upsamplers help a frozen EO encoder, and do they use the image or just smooth the features?
-3. **A trained EO upsampler.** Does an upsampler trained for TerraMind on multispectral and radar guidance beat them? How does it compare with simply giving the head the raw input bands, and with literature upsamplers trained for TerraMind?
-4. **Generalization.** Does the result hold on unseen datasets and on a larger encoder?
+**Feature upsamplers from computer vision.** Task-agnostic feature upsamplers (FeatUp, JAFAR, LoftUp, UPLiFT, AnyUp, NAF, Upsample Anything) use the full-resolution image to place feature boundaries. They were built for RGB images and natural-image encoders.
+
+**Why boundaries.** Mapping products are judged at their boundaries: flood extents, burn perimeters, field and plantation edges. mIoU barely registers them, because boundary pixels are a small share of all pixels. In our first experiments, released upsamplers differed by less than 0.5 mIoU but by 11 BF1 points.
+
+We ask three questions:
+1. **Floor and ceiling.** How sharp can boundaries be without upsampling, and how much does a learned upsampler add?
+2. **Learned and modality-aware.** Does an upsampler trained for the EO encoder, guided by all Sentinel-2 bands and Sentinel-1, beat other options for boundary quality? We compare literature upsamplers retrained for the same encoder, released ones, classical filters and raw-band concatenation.
+3. **Trustworthiness.** Does the gain come from the image? What does it cost in classification, and in regression? How does it compare with a full decoder?
 
 **Contributions.**
-1. **A diagnostic protocol** for feature upsampling on frozen EO encoders: resolution ceilings, a reachability bound for averaging upsamplers, and consistency tests of the encoder's features under magnification and sub-patch shifts.
-2. **A modality-aware AnyUp variant** with Sentinel-1 and Sentinel-2 input layers, trained on 50k balanced TerraMesh tiles. Its crop-magnification objective beats a shifted-window objective.
-3. **A test evaluation with paired bootstrap intervals** over seven tasks, three modality subsets, two encoders and thirteen baselines, including three literature upsamplers trained for TerraMind. Main finding: the upsampler beats every released upsampler and classical filter, and is the best trained upsampler on flood mapping. But trained FeatUp and JAFAR win on some tasks, and raw-band concatenation is a baseline it does not consistently beat.
-4. **Generalization tests:** a frozen upsampler on two unseen GEO-Bench datasets, and the whole study repeated on TerraMind-base, including the RGB-only ablation and an S1-only upsampler.
+1. **An evaluation protocol for feature upsampling on frozen EO encoders**, led by BF1:
+   - a no-upsampling floor and a perfect-patch-label ceiling;
+   - boundary precision and recall;
+   - a guidance control;
+   - paired bootstrap intervals over chips;
+   - a regression task.
+2. **A modality-aware AnyUp variant for TerraMind-base**, trained without labels with a crop-magnification objective that matches what the encoder's features support.
+3. **A test evaluation** against 13 alternatives and a UPerNet reference on five segmentation datasets and one regression dataset, with results that also show where the upsampler does not help.
 
 ## 2. Related work (to be expanded)
 
-- **Feature upsampling:** FeatUp (JBU variant), JAFAR, LoftUp, UPLiFT and AnyUp (trained); NAF (neighbourhood attention); Upsample Anything (test-time kernel fitting); joint bilateral upsampling and the guided filter (classical).
-- **EO foundation models and benchmarks:** TerraMind (TerraMesh pretraining) and PANGAEA (datasets, UPerNet and UNet protocols).
-- **EO benchmarks beyond PANGAEA:** GEO-Bench (two of its six segmentation tasks match TerraMind's sensors).
+- **Feature upsampling:**
+  - trained: FeatUp (JBU variant), JAFAR, LoftUp, UPLiFT, AnyUp;
+  - other: NAF (neighbourhood attention), Upsample Anything (test-time kernel fitting);
+  - classical: joint bilateral upsampling, the guided filter.
+- **Boundary metrics:** boundary F1 in contour evaluation; Boundary IoU.
+- **EO foundation models and benchmarks:** TerraMind (TerraMesh pretraining), PANGAEA (datasets, UPerNet protocol), GEO-Bench.
 
 ## 3. Setup
 
-**Encoders.** Frozen TerraMind-tiny (192-d) and TerraMind-base (768-d), 16-px patches, with inputs standardized with the pretraining statistics. S1 and S2 tokens are merged by mean. Unless stated, results are for tiny.
+**Encoder.** Frozen TerraMind-base v1 (768-d, 16-px patches, 12 blocks).
+- Sentinel-1 and Sentinel-2 tokens are merged by mean.
+- Inputs are standardized with the pretraining statistics.
 
-**Tasks** (PANGAEA splits):
+**Tasks:**
 
-| Task | Metric | Inputs | Role |
+| Task | Labels | Inputs | Chips val / test |
 | --- | --- | --- | --- |
-| Sen1Floods11 (flood mapping) | mIoU | S1, S2, S1+S2 | primary |
-| MADOS (marine pollution) | mIoU | S2 | primary |
-| BioMassters (above-ground biomass, single date) | RMSE | S1, S2, S1+S2 | primary, regression |
-| HLS Burn Scars | mIoU | S2, 30 m | secondary, by design |
-| AI4SmallFarms (field boundaries) | mIoU | S2 | secondary: uninformative, all linear-head methods predict background everywhere |
-| GEO-Bench m-cashew-plant | mIoU | S2 | generalization (GEO-Bench splits; 50 test chips) |
-| GEO-Bench m-SA-crop-type | mIoU | S2 | generalization (GEO-Bench splits) |
+| Sen1Floods11 (flood mapping) | water, 2 classes | S1, S2, S1+S2 | 89 / 90 |
+| HLS Burn Scars | burn scar, 2 classes, 30 m | S2 | 54 / 264 |
+| MADOS (marine pollution) | 15 classes | S2 | 642 / 728 |
+| GEO-Bench m-cashew-plant | 5 classes | S2 | 400 / 50 |
+| GEO-Bench m-SA-crop-type | 9 classes | S2 | 1,000 / 1,000 |
+| BioMassters (biomass, regression) | Mg/ha per pixel | S1, S2, S1+S2 | 869 / 2,773 |
+
+MADOS labels have too few class boundaries for BF1 (452 boundary pixels in the test split), so it is scored with mIoU only.
 
 **Protocol.**
-- **Windows:** fixed 224×224; overlapping windows are averaged at evaluation.
-- **Heads:** linear heads trained on the upsampled features at 2,048 sampled pixels per training window; validation and test run at full resolution. AdamW, lr 1e-4, 80 epochs, 3 seeds. Training on sampled pixels matches training on all pixels within 0.5 mIoU.
-- **Metrics:** mIoU and boundary F1 at 1 px (BF1). BF1 is not reported for MADOS, whose 642 validation chips contain only 306 class-boundary pixels.
-- **Statistics:** gains from a paired bootstrap over chips (1,000 resamples, seeds averaged), with 95% intervals.
-- **Selection:** every choice is made on validation; test is scored once.
+- **Windows:** fixed 224×224; overlapping windows are averaged at evaluation. Window offsets are multiples of 16 px, so patch grids of overlapping windows coincide.
+- **Heads:** every method except the decoder reference uses the same linear head, trained on its features at 2,048 sampled pixels per window. AdamW, lr 1e-4, 80 epochs, 3 seeds.
+- **Selection:** all choices are made on validation; test is scored once.
+- **Statistics:** gains come from a paired bootstrap over chips (1,000 resamples, seeds averaged), with 95% intervals.
 
-**Baselines.**
-- **Bilinear** upsampling of the patch features.
-- **Classical filters:** the guided filter and joint bilateral upsampling of the bilinear heads' class scores, with settings tuned on validation.
-- **Raw-band concatenation:** bilinear features concatenated with the standardized raw input bands at each pixel. With a linear head, and separately with a small convolutional head (two 3×3 convolutions with 64 channels).
-- **Released upsamplers:** AnyUp (paper and multi-backbone weights), NAF and Upsample Anything, all with an RGB guidance image built from B4/B3/B2.
-- **Trained literature upsamplers:** JAFAR, FeatUp (JBU) and UPLiFT, trained for TerraMind-tiny on our TerraMesh tiles with the authors' code and defaults. Each was capped at our model's training time (167 min on one H100); FeatUp reached 30% of its default length.
-- **Full decoders:** TerraMind + UPerNet, and a UNet trained from scratch (1 seed).
+**Metrics.**
+- **BF1 at 1 px** (2 px in the supplement).
+  - A boundary pixel has a 4-neighbour of a different label.
+  - Precision is the share of predicted boundary pixels within 1 px of a true one; recall is the reverse.
+- **mIoU, and mF1** (the per-class pixel F-score, averaged).
+- **Regression:** RMSE, MAE, bias, R², and RMSE per biomass quintile.
 
-## 4. Diagnostics (validation)
+All metrics are pooled over the chips of a split.
 
-Table: `tables/tab_part1_diagnostics.md`.
+**Framing, stated up front.** BF1 has been reported in every table since before any training (it was a pre-registered co-metric). But our pre-registered success criteria and the model selection used mIoU and RMSE. Leading with BF1 is therefore a framing chosen after the test. Because BF1 played no part in selection, the BF1 results carry no selection bias.
 
-**Headroom.**
-- **Resolution ceiling.** We reduce each label map to perfect patch-level labels and upsample them bilinearly. This caps mIoU at 87.8 on Sen1Floods11 and 93.0 on MADOS. On BioMassters it leaves an RMSE of 49.7 Mg/ha (label std 71.5).
-- **Averaging-upsampler bound.** An upsampler that averages patch features within AnyUp's window could, with the bilinear model's own linear head, reach much higher:
+**Alternatives** (all with the same linear head):
 
-  | Task | Bilinear + linear head | Averaging-upsampler bound |
-  | --- | --- | --- |
-  | Sen1Floods11 S2 | 81.1 | 92.6 |
-  | MADOS | 45.4 | 59.1 |
-  | BioMassters S2 (RMSE) | 56.6 | 33.2 |
+| Group | Methods |
+| --- | --- |
+| Floor | no upsampling (nearest neighbour), bilinear |
+| Classical filters (settings tuned on validation) | guided filter, joint bilateral upsampling |
+| Released upsamplers (RGB guidance) | AnyUp (two weight files), NAF, Upsample Anything |
+| Literature upsamplers retrained for TerraMind-base | JAFAR, FeatUp, UPLiFT (authors' code and defaults, capped at our training time) |
+| Raw bands | bilinear features + the standardized raw bands, with a linear head and with a small conv head |
 
-  The exception is AI4SmallFarms, where no patch ever predicts the boundary class.
+**Decoder reference.** TerraMind-base + UPerNet, trained in PANGAEA (3 seeds), alone and with our features or the raw bands joined before its classifier.
 
-**Are TerraMind's features valid targets?**
-- **Magnified crops.** TerraMind describes a 2× magnified crop consistently for S2: normalized consistency 0.76 vs. DINOv2's 0.79. It does not for S1 (GRD 0.39, RTC 0.52).
-- **Sub-patch shifts** change the features substantially: a half-patch shift causes 67–79% of the change of a full-patch shift.
+## 4. Diagnostics: what the encoder's features support
 
-**Released upsamplers on EO.**
-- **Small gains:** +1.0 to +1.4 mIoU on Sen1Floods11 S2, and 4 Mg/ha lower RMSE on BioMassters S2.
-- **They do use the image:** with another chip's guidance image they fall below bilinear.
-- **Boundaries:** their effect is much clearer on boundary F1 than on mIoU (+11 to +22 BF1 on Sen1Floods11 S2).
-- **A strong baseline:** raw-band concatenation with a linear head already gains +2.8 (S2) and +4.3 (S1+S2) mIoU on Sen1Floods11. With a convolutional head it gains +5 to +23 mIoU over bilinear on Sen1Floods11, MADOS and HLS.
+**Training targets need consistency.** An upsampler trained with the encoder's own features as targets needs those features to be consistent under the training transformation.
+- **Magnified crops (S2): consistent.** TerraMind-base describes a 2× magnified S2 crop almost as consistently as DINOv2 describes natural images: normalized consistency 0.63 vs 0.79.
+- **Magnified crops (S1): not consistent** (−1.0).
+- **Sub-patch shifts change the features substantially:** a half-patch shift causes 67% of the change of a full-patch shift.
+
+This motivated a crop-magnification objective. It also predicts the weakness on S1-only inputs (§6.1).
+
+**The patch-level ceiling for boundaries** is computed from labels only: every 16-px patch gets its true majority label, with no upsampling.
+- Its BF1 is 22.5 on flood mapping, 33.9 on burn scars, 34.8 on cashew and 26.9 on SA-crop.
+- A model without sub-patch information cannot exceed these, however well it classifies.
 
 ## 5. Method
 
-**Model.**
-- AnyUp's architecture, unchanged except for the input layer: guidance encoder, feature unification, window cross-attention (≤ 5×5 patches), RoPE.
-- **Two input layers:** a 1×1 convolution over the 12 Sentinel-2 L2A bands and one over Sentinel-1 VV/VH, each producing 128 channels. Their outputs are averaged per pixel over the valid modalities, leaving out pixels flagged as cloud, shadow or no data.
-- **Missing bands** are set to 0, which equals dropping them because the convolution has no bias. During training the S2 bands are randomly reduced to an evaluation dataset's band set (p = 0.5), so the layer handles 4 to 13 bands.
-- **Output:** one TerraMind-dimensional vector per pixel, a weighted average of patch vectors.
+**Architecture.** AnyUp's architecture (guidance encoder, feature unification, window cross-attention over at most 5×5 patches, RoPE), with one change to the input layer:
+- **two input layers:** 1×1 convolutions without bias, one over the 12 Sentinel-2 L2A bands and one over Sentinel-1 VV/VH;
+- **validity averaging:** their outputs are averaged per pixel over the modalities that are valid there (no cloud, data present);
+- **missing bands are zero.** During training, the S2 bands are randomly reduced to an evaluation dataset's band set, so the layer handles 4 to 13 bands.
+- **Output:** one 768-d vector per pixel, a weighted average of patch vectors.
 
-**Training data.**
-- **Source:** 50,000 TerraMesh tiles from the SSL4EO-S12 shards, the only source with S1 GRD, the product of both evaluation datasets with S1.
-- **Balancing:** by majority land cover (eight classes; flooded vegetation remains rare).
-- **Exclusions:** tiles within 5 km of any evaluation chip are excluded.
-- **Modalities:** each training sample uses one modality subset, drawn uniformly from those the tile allows.
-  - S2 is used only where ≤ 20% of the tile is cloud or shadow.
-  - S1+S2 only where the two acquisitions are ≤ 7 days apart. TerraMesh's metadata misreports S1 dates for three of four SSL4EO-S12 seasons; we read dates from the data files (76% within 7 days instead of an apparent 19%).
+**Training.**
+- **Data:** 50,000 TerraMesh SSL4EO-S12 tiles, balanced by land cover. Tiles within 5 km of an evaluation chip are excluded.
+- **Objective:** crop magnification. The 28×28 output over a 112×112 crop must match TerraMind-base's features of that crop magnified 2×, plus AnyUp's consistency terms. The loss is cosine + min-max MSE.
+- **Optimization:** AdamW, lr 2e-4, batch 4, 60k steps (200 min on one H100). Initialized from AnyUp's released weights.
 
-**Objectives**, with TerraMind's own features as targets:
-- **(A) Crop magnification.** The upsampled output over a 112×112 crop must match TerraMind's features of that crop magnified 2×. Plus AnyUp's two consistency terms: the area-downsampled output matches the input features, and the output is stable under guidance augmentation.
-- **(B) Shifted windows.** Averages of the 224×224 output over each 16×16 patch of a window shifted by 1–15 px must match TerraMind's features of that shifted window.
+**Selection (validation).**
+- **AnyUp initialization** beat random initialization (step-2.5 score 1.94 vs 1.71, difference significant).
+- **Objective:** the crop-magnification objective was chosen in a pilot on TerraMind-tiny, where it clearly beat a shifted-window objective.
+- **Multispectral input:** a model with an RGB-only input layer loses 10.0 BF1 and 2.3 mIoU on flood mapping (validation, significant). This supports the modality-aware design.
 
-Both use AnyUp's loss (cosine + min-max MSE) and its released optimizer settings: AdamW, lr 2e-4, batch 4, 60k steps. One run takes 1.4–2.8 h on one H100.
+## 6. Results (test)
 
-## 6. Results
+### 6.1 Boundary quality with a linear head
 
-### 6.1 Objective and initialization (validation)
+| Task | No upsampling | Perfect patch labels | Bilinear | Best alternative | **Ours** | Ours vs bilinear | Ours vs best alternative |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Flood mapping, S2 | 20.7 | 22.5 | 29.7 | 59.3 (JAFAR) | **66.3** | +36.6\* [31.7, 40.3] | +7.0\* [4.6, 9.6] |
+| Flood mapping, S1+S2 | 20.2 | 22.5 | 29.0 | 59.1 (raw bands) | **61.9** | +32.9\* [27.9, 36.7] | +2.8\* [1.0, 4.7] |
+| Flood mapping, S1 | 15.1 | 22.5 | 20.7 | 44.8 (JBU) | 44.6 | +24.0\* [19.4, 27.9] | −0.2 n.s. |
+| Burn scars | 15.1 | 33.9 | 16.0 | 25.2 (AnyUp) | 25.1 | +9.1\* [7.4, 10.7] | −0.2 n.s. |
+| Cashew plantations | 29.4 | 34.8 | 34.5 | 70.0 (JAFAR) | 66.5 | +32.0\* [31.5, 32.6] | −3.5\* [−4.0, −3.0] |
+| Crop types (SA) | 10.2 | 26.9 | 12.1 | 17.3 (guided filter) | 16.2 | +4.1\* [3.8, 4.5] | −1.1\* [−1.4, −0.8] |
 
-Four runs with equal iterations (table: `tables/tab_selection.md`):
-- **A:** objective A, random init.
-- **B:** objective B, random init.
-- **C:** objective B, initialized from AnyUp.
-- **V3:** objective B with an RGB-only input layer.
+(BF1 at 1 px. "Best alternative": the best linear-head method other than ours. Raw bands with a conv head are reported separately below.)
 
-**Objective A wins clearly.** Its mean gain over bilinear, in units of each task's pre-registered minimum gain, is 1.90 [1.35, 2.48], against 0.90 for B and 1.25 for C.
+**What it shows:**
+- **Flood mapping:** the upsampler places boundaries inside patches. Its BF1 is three times the perfect-patch ceiling, and it is the best linear-head method.
+- **Cashew:** JAFAR and Upsample Anything draw slightly sharper boundaries, but classify worse (ours +5.1\* and +7.1\* mIoU).
+- **Burn scars and crop types:** ours ties or trails slightly, and stays below the patch-level ceiling.
 
-**Why B loses.** Its loss rates released AnyUp *worse* than bilinear, although AnyUp is better downstream. B only constrains 16-px averages of the output, leaving structure finer than a patch free.
+**Classification, mIoU / mF1, ours vs bilinear:**
 
-**AnyUp initialization** helps under objective B (C > B on 6 of 7 primary subsets). **Under objective B, an RGB-only input layer ties with the multispectral one.** Under objective A it does not (TerraMind-base, §6.6).
+| Task | Bilinear | Ours |
+| --- | --- | --- |
+| Flood mapping S2 | 84.9 / 91.4 | 88.4 / 93.6 (+3.5\* mIoU) |
+| Flood mapping S1+S2 | 84.4 / 91.1 | 87.2 / 92.9 (+2.8\*) |
+| Burn scars | 77.9 / 86.4 | 78.2 / 86.6 (+0.3\*) |
+| Cashew | 30.7 / 44.7 | 34.2 / 48.3 (+3.4\*) |
+| Crop types | 36.9 / 52.1 | 38.5 / 53.7 (+1.6\*) |
+| Marine pollution (MADOS) | 70.3 / 79.1 | 72.3 / 80.6 (+2.0\*) |
 
-Run A was frozen for testing.
+On marine pollution, ours ties the best released upsampler and beats JAFAR (+2.4\*). mF1 moves with mIoU (per class, F1 = 2·IoU/(1+IoU)).
 
-### 6.2 Test results
+**Raw bands with a small conv head** (two 3×3 convolutions) are ahead of every linear-head method on flood mapping (79.8 BF1, 91.5 mIoU) and cashew (73.4, 57.3). They are behind ours on burn scars (−2.1 BF1) and crop types (−3.2). For spectrally defined classes such as water, a few raw pixels with spatial context go a long way.
 
-Figures: `figures/fig_test_gains.png`, `figures/fig_test_boundary_f1.png`. Tables: `tables/tab_test_scores.md`, `tables/tab_g2_conditions.md`.
+### 6.2 Where the gain comes from
 
-| Test | Ours | vs bilinear | vs raw-band (linear) | vs best released | vs best filter | BF1 vs bilinear |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sen1Floods11 S2 | 87.11 | **+3.49** [1.87, 4.90] | +0.48 n.s. | **+2.09** [0.79, 3.11] | **+2.75** | **+33.7** |
-| Sen1Floods11 S1+S2 | 84.06 | **+2.73** [1.83, 3.63] | −3.04 [−7.53, −0.86] | **+1.66** [1.01, 2.36] | **+1.97** | **+29.9** |
-| Sen1Floods11 S1 | 79.56 | **+1.72** [1.08, 2.43] | −0.59 n.s. | — | −0.54 n.s. | **+20.9** |
-| MADOS | 40.23 | +1.80 n.s. | +0.35 n.s. | −1.37 n.s. | +0.49 n.s. | — |
-| BioMassters S2 (RMSE) | 50.80 | **−5.93** [−6.05, −5.79] | **−0.57** | **−1.86** | **−1.23** | — |
-| BioMassters S1+S2 (RMSE) | 49.93 | **−5.58** [−5.69, −5.47] | **−0.15** | **−1.57** | **−1.00** | — |
-| BioMassters S1 (RMSE) | 58.56 | −0.61 | +0.65 (worse) | — | +0.43 (worse) | — |
-| HLS Burn Scars | 72.20 | −0.09 n.s. | −0.64 | −0.41 | −0.54 | +7.1 |
+**The guidance image.** With another chip's image, the same model's BF1 falls:
+- flood mapping: 66.3 → 30.9 (bilinear: 29.7);
+- cashew: 66.5 → 47.1;
+- burn scars: 25.1 → 17.9;
+- crop types: 16.2 → 11.6.
 
-**Validation and test agree:** gains over bilinear on Sen1Floods11 S2 are +3.45 (val) vs +3.49 (test), and BioMassters S2 −5.92 vs −5.93. The exception is MADOS (+3.50 → +1.80), whose test split is harder for every method (TerraMind-tiny + UPerNet: 69.0 → 57.0).
+mIoU falls below bilinear, and biomass RMSE rises by 10.3.
 
-**Boundaries.** The upsampler's clearest effect is on boundary F1. On Sen1Floods11 S2 it is 60.7 vs. 26.7 (bilinear), 51.1 (Upsample Anything, the best released method on boundaries) and 41.8 (raw-band concatenation).
+**Recall, and precision where it works.** Boundary recall rises on every task, about threefold:
+- flood mapping 19.5 → 60.9;
+- cashew 25.0 → 77.5;
+- burn scars 14.1 → 44.2;
+- crop types 23.9 → 57.1.
 
-The qualitative figure (`figures/fig_qualitative_sen1floods11.png`, windows chosen at random) shows why: field edges, roads and shorelines that bilinear features blur into 16-px blocks are sharp in ours. Our feature maps also show fine speckle texture, likely from the S1 guidance.
+Precision also rises on flood mapping (62.4 → 72.8) and cashew. On burn scars and crop types it stays at 17% and 9%: most added edges are not in the labels. That is the upsampler's main failure mode. Two factors contribute:
+- a fine speckle in its features;
+- coarse or incomplete labels: burn scars are labelled at 30 m, and 42% of crop-type pixels are unlabelled.
 
-**The upsampler uses the guidance.** With another chip's guidance, the same model and heads fall far below bilinear (correct minus random guidance):
+### 6.3 Regression: biomass
 
-| Task | Gain from correct guidance |
-| --- | --- |
-| Sen1Floods11 | +8.3 mIoU |
-| MADOS | +16.7 mIoU |
-| HLS | +3.1 mIoU |
-| BioMassters | −11.8 RMSE |
+| Subset | Bilinear: RMSE / R² | JAFAR | Raw bands (linear) | **Ours** | Ours vs bilinear |
+| --- | --- | --- | --- | --- | --- |
+| S2 | 54.95 / 0.44 | 48.73 / 0.56 | 49.46 / 0.55 | **48.76 / 0.56** | −6.19\* [−6.32, −6.06] |
+| S1+S2 | 53.68 / 0.46 | 47.61 / 0.58 | 48.11 / 0.57 | 47.86 / 0.57 | −5.82\* [−5.93, −5.71] |
+| S1 | 58.15 / 0.37 | — | 56.86 / 0.40 | 57.44 / 0.39 | −0.72\* |
 
-### 6.3 Convolutional heads and full decoders (test)
+- **Bias:** below 0.2 Mg/ha in absolute value for ours.
+- **JAFAR:** ties on S2 and is better by 0.25\* on S1+S2.
+- **Where the gain lies:** in the lowest biomass quintiles (S2: q1 36.9 → 25.5, q2 45.6 → 36.7). Ours is slightly worse than bilinear in the fourth quintile (35.1 vs 33.7).
+- **Raw bands with a conv head:** 42.1 RMSE (S2), well ahead of every linear-head method.
 
-| Test | Ours + conv head | Raw-band + conv head | TerraMind-tiny + UPerNet | UNet (scratch) |
-| --- | --- | --- | --- | --- |
-| Sen1Floods11 S1+S2 | 88.85 | 91.78 | 88.58 | 90.02 |
-| MADOS | 56.30 | 56.93 | 56.98 | 54.43 |
+### 6.4 Literature upsamplers retrained for TerraMind-base
 
-- With a small conv head, our features match UPerNet. They train 1.0 M parameters instead of 28.0 M, but inference is 3.2× slower (6.3 vs. 2.0 ms per 224 window on an H100) with 5× the peak memory (4.1 vs. 0.8 GB), because of the full-resolution cross-attention.
-- With the same conv head, raw-band concatenation is better on Sen1Floods11 (−2.95 [−4.39, −1.85] for ours) and level on MADOS.
+JAFAR, FeatUp and UPLiFT were trained with their authors' code and defaults on our tiles, capped at our training time. JAFAR and UPLiFT completed their default lengths; FeatUp reached 12% of its default length.
+- **JAFAR** is the strongest: second-best on flood mapping and best on cashew boundaries.
+- **FeatUp and UPLiFT** barely sharpen boundaries (flood mapping 28.9 and 27.2 BF1, against 29.7 for bilinear).
+- **Ours vs the best retrained method:** better on flood mapping (+7.0\*), burn scars (+8.1\*) and crop types (+2.2\*); worse on cashew (−3.5\*).
 
-### 6.4 Trained literature upsamplers (test)
+### 6.5 Reference: a full decoder
 
-Table: `tables/tab_trained_upsamplers.md`. Gain over bilinear (main metric; * = interval excludes 0):
+We trained TerraMind-base + UPerNet (3 seeds) as a reference, alone and with our 224×224 features or the raw bands concatenated to its last feature map before its classifier.
 
-| Test | JAFAR | FeatUp | UPLiFT | Ours |
-| --- | --- | --- | --- | --- |
-| Sen1Floods11 S2 | +0.75 | +1.08* | +1.67* | **+3.49*** |
-| Sen1Floods11 S1+S2 | +0.55 | **+3.04*** | +0.96 | +2.73* |
-| MADOS | +1.23 | **+4.31*** | −1.35 | +1.80 |
-| BioMassters S2 (RMSE) | **−6.09*** | −2.15* | −5.37* | −5.93* |
-| BioMassters S1+S2 (RMSE) | **−5.94*** | −2.16* | −5.09* | −5.58* |
-| HLS Burn Scars | −2.52* | **+1.18*** | +0.03 | −0.09 |
+| Task | UPerNet: BF1 / mIoU | + ours: BF1; mIoU vs UPerNet |
+| --- | --- | --- |
+| Flood mapping S2 | 72.3 / 90.1 | +1.2\* [0.3, 1.8]; +0.4\* |
+| Flood mapping S1+S2 | 71.3 / 90.1 | +1.2\*; +0.1 n.s. |
+| Burn scars | 41.4 / 84.7 | −1.3\* [−2.6, −0.2]; 0.0 n.s. |
+| Cashew | 96.6 / 87.2 | +0.25\*; +0.16\* |
+| Crop types | 20.9 / 40.1 | −0.4\*; 0.0 n.s. |
+| Marine pollution (mIoU) | 71.2 | +0.7 n.s. |
+| Biomass S1+S2 (RMSE) | 40.71 | −0.59\* |
 
-**Flood mapping:**
-- On S2, our upsampler beats all three trained methods (+1.8 to +2.7 mIoU, significant).
-- On boundaries it is far ahead: +33.7 BF1 over bilinear, against +1.2 (FeatUp) to +26.3 (JAFAR).
-
-**Other tasks:**
-- **FeatUp** is better on MADOS (n.s.) and HLS (−1.3* for ours).
-- **JAFAR** is better on BioMassters by a small but significant margin: 0.16 (S2) and 0.36 (S1+S2) Mg/ha.
-
-**Caveats:**
-- **Input:** the trained methods see only RGB guidance, while ours sees all S2 bands and S1.
-- **Objective:** each keeps its own training objective.
-- **Compute:** all methods were trained with the same compute.
-
-### 6.5 Generalization to new datasets: GEO-Bench (test)
-
-Tables: `tables/tab_geobench_test.md`, `tables/tab_geobench_rule.md`.
-
-The frozen upsampler was applied without retraining to the two GEO-Bench segmentation datasets that match TerraMind's sensors. Minimum gains follow our pre-registered rule (10% of the gap between the bilinear score and the patch-perfect ceiling).
-
-| Test | Bilinear | Best released | UPLiFT (trained) | Raw-band (linear) | **Ours** | Raw-band + conv | UPerNet | UNet |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cashew mIoU | 27.5 | 29.8 | 29.4 | 30.8 | 30.3 | 44.1 | 81.5 | 95.6 |
-| Cashew BF1 | 32.0 | 67.0 | 53.0 | 56.1 | 66.7 | 68.3 | — | — |
-| SA-crop mIoU | 27.0 | 28.2 | 29.5 | 27.1 | 28.8 | 34.8 | 37.0 | 33.4 |
-
-**SA-crop-type passes the rule:** +1.83* over bilinear (minimum 0.45) and +1.73* over raw-band concatenation.
-
-**Cashew fails it:**
-- +2.76* over bilinear, below the 4.26 minimum;
-- −0.52* against raw-band concatenation, although +34.7 BF1 sharper.
-
-**Cashew is a decoder task.** Every linear-head method stays near 30 mIoU, while UPerNet and UNet reach 81–96. Better feature resolution cannot close that gap.
-
-### 6.6 A larger encoder: TerraMind-base
-
-Tables: `tables/tab_selection_base.md`, `tables/tab_test_scores_base.md`, `tables/tab_g2_conditions_base.md`.
-
-**Setup.** We repeated the pipeline with TerraMind-base and trained four objective-A runs:
-- A (random init);
-- C (AnyUp init);
-- V3 (RGB-only input layer);
-- an upsampler trained on S1 inputs only.
-
-**Selection (validation):**
-- **C wins narrowly:** 1.94 vs 1.71 normalized gain; the difference is significant.
-- **Multispectral beats RGB-only.** A vs V3 isolates the input layer (same init and objective). Multispectral wins on 5 of 6 subsets: flood mapping S2 +2.3 mIoU and +10.0 BF1; biomass −0.6 RMSE; burn scars +0.75; marine pollution n.s.
-- **S1-only training does not help:** the S1-only upsampler is slightly worse than C on the S1 subsets.
-
-**Test (C frozen):**
-
-| Test | Ours (base) | vs bilinear | vs raw-band (linear) | vs best released | vs best filter | BF1 vs bilinear |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sen1Floods11 S2 | 88.37 | **+3.48*** | **+0.59*** | **+2.02*** | **+2.76*** | **+36.5*** |
-| Sen1Floods11 S1+S2 | 87.19 | **+2.83*** | −0.95* | **+1.36*** | **+2.22*** | **+32.8*** |
-| Sen1Floods11 S1 | 80.64 | **+1.60*** | −0.09 | — | −0.37* | **+23.9*** |
-| MADOS | 72.29 | **+1.95*** | **+1.95*** | −0.03 | +1.40 | — |
-| BioMassters S2 (RMSE) | 48.76 | **−6.19*** | **−0.70*** | **−1.51*** | **−1.59*** | — |
-| BioMassters S1+S2 (RMSE) | 47.86 | **−5.82*** | **−0.25*** | **−1.13*** | **−1.25*** | — |
-| HLS Burn Scars | 78.20 | +0.30* | +0.26* | −0.19* | −0.12 | +9.1* |
-
-**What changes with the larger encoder:**
-- **Same gains over bilinear as on tiny:** +3.5 mIoU on flood mapping, about −6 RMSE on biomass.
-- **Raw-band concatenation (linear head) no longer wins on flood S2:** the upsampler beats it, and also on marine pollution.
-- **On marine pollution, the linear head on our features (72.3) beats** raw bands with a conv head (66.5) and TerraMind-base + UPerNet (70.4).
-- **What does not change:**
-  - S1-only inputs stay weak;
-  - raw bands with a conv head remain far ahead on flood mapping and biomass;
-  - on GEO-Bench, the upsampler passes the rule on SA-crop (where it is the best linear-head method, 38.5 mIoU) and fails on cashew.
+- **The decoder draws sharper boundaries than any linear head.** Flood mapping: 72.3 vs 66.3 for ours; cashew: 96.6 vs 66.5.
+- **Our features add little to it,** and slightly hurt boundaries where our edges are noisy.
+- **Raw bands add almost nothing to UPerNet.**
+- **The upsampler's value is for frozen-feature evaluation with light heads,** not as a decoder add-on.
 
 ## 7. Discussion and limitations
 
-**What the upsampler buys.**
-- **Against classical and released methods:** on frozen TerraMind features (tiny and base), a trained modality-aware upsampler beats bilinear, both classical filters and all released upsamplers wherever S2 guidance is present.
-- **Against trained literature upsamplers:** it is the best on flood mapping and on boundaries, but not everywhere:
-  - FeatUp is better on marine pollution and burn scars;
-  - JAFAR is better on biomass, by 0.3% of the RMSE.
-- **Generalization:** it carries over to new Sentinel-2 datasets without retraining, and to a larger encoder.
-- **What helps:** multispectral guidance and the crop-magnification objective.
+**What the upsampler buys.** For linear evaluation of a frozen EO encoder:
+- boundaries move from the patch grid to the pixel grid on flood mapping and cashew;
+- boundary recall triples on every task;
+- regression error falls by 11%;
+- the gain depends on the actual image and on multispectral guidance.
 
 **Where it falls short:**
-- **Raw-band concatenation.** For a linear head, the raw S1/S2 pixel values carry much of the same information. Flood water is identifiable from a single pixel's backscatter and reflectance. On flood mapping, raw-band concatenation matches the upsampler in mIoU (S2) or beats it (S1+S2), though the upsampler draws far sharper boundaries.
-- **Raw-band concatenation, by encoder:** with TerraMind-base features the upsampler overtakes it on flood S2 and marine pollution; S1+S2 flood mapping still favours raw bands.
-- **S1-only inputs** gain little. Objective A's S1 targets are poor because TerraMind describes magnified S1 crops inconsistently. The shifted-window objective did better on biomass from S1 alone, and training only on S1 does not fix it (TerraMind-base).
-- **Decoders.** On some tasks (GEO-Bench cashew) a full decoder outperforms every linear-head method by 50+ mIoU; feature resolution is not the bottleneck there.
-- **Cost.** Full-resolution cross-attention makes the upsampler slower and heavier at inference than UPerNet.
+- false edges on burn scars and crop types;
+- slightly sharper boundaries from JAFAR and Upsample Anything on cashew;
+- raw bands with a conv head lead on flood mapping and cashew;
+- a full decoder leads everywhere except marine pollution;
+- S1-only inputs gain least, as the diagnostics predict.
 
-**Pre-registered success criteria (gate G2) were not met** (`docs/gates/G2.md`). Conditions 1 and 5 fail:
-- **Condition 1:** gains on two primary segmentation tasks that clear the minimum over bilinear and also beat raw-band concatenation. Sen1Floods11 fails against raw-band concatenation; MADOS's gain is not significant.
-- **Condition 5:** UPerNet-level accuracy at lower cost.
+**Limitations:**
+- one encoder (TerraMind-base; a TerraMind-tiny pilot showed the same pattern);
+- BF1 was not the selection criterion;
+- MADOS has no BF1;
+- the cashew test split has only 50 chips;
+- FeatUp is under-trained under the compute cap;
+- the upsamplers are single training runs (heads and decoders have 3 seeds);
+- only one way of joining features into UPerNet was tested.
 
-Conditions 2–4 hold: no subset worse than bilinear; not worse than released upsamplers on S2; better than all of them on a subset with S1. Re-checked against the trained literature upsamplers, condition 3 fails once: JAFAR on BioMassters S2. On TerraMind-base, the same pattern holds (condition 1 fails; 2–4 hold; 5 not evaluated).
+**Recommendations for EO feature-upsampling work:**
+1. Report boundary F1 with precision and recall, not only mIoU.
+2. Report a no-upsampling floor, the perfect-patch-label ceiling and a guidance control.
+3. Report raw-band concatenation with a linear and a small conv head, and a decoder reference.
 
-**Limitations of this study:**
-- **One encoder family** (TerraMind tiny and base); transfer to other EO encoders was not run.
-- **Trained literature upsamplers:**
-  - capped at our model's compute, so FeatUp reached 30% of its default length;
-  - they were trained on TerraMind-tiny only;
-  - LoftUp was not trained (it needs SAM pseudo-labels).
-- **The RGB-only vs. multispectral ablation** under the winning objective was run on TerraMind-base only, and on validation.
-- **On TerraMind-base**, the guidance control and the conv-head comparison were not run.
-- **GEO-Bench cashew** has only 50 test chips.
-- **Training length:** 60k instead of AnyUp's 100k steps.
-- **Decoder references** have one seed.
-- **AI4SmallFarms** is uninformative for all linear-head methods.
-- **BioMassters' March scenes** are partly snow-covered, and the dataset's S1 product is undocumented (assumed GRD).
+## 8. Future work
 
-**Recommendations for EO upsampling work:**
-1. Report raw-band concatenation (linear and conv head) next to bilinear upsampling.
-2. Report boundary F1; it separates upsamplers far better than mIoU.
-3. Check whether the encoder's features are consistent under the training objective's transformation for every modality (our magnification test) before choosing an objective.
+1. **Transfer across EO encoders: THOR, Prithvi and DOFA.**
+   - **Within-encoder:** train the upsampler on each encoder and test it on the same encoder.
+   - **Cross-encoder:** apply each trained upsampler, frozen and with no new parameters, to the other encoders.
+2. **A universal EO upsampler.**
+   - One model trained on several EO backbones and conditioned on ground-sampling distance.
+   - It should work for any EO backbone, including ones it never saw.
+3. **Fewer false edges:** a training signal that suppresses edges the encoder's features do not support.
 
-**Future work:**
-- **Transfer across EO encoders** (THOR, Prithvi, DOFA). Train on each encoder and test on it; then train on each and test on the others, frozen and with no new parameters.
-- **A universal EO upsampler.** One model trained on several EO backbones, conditioned on ground-sampling distance, that works for any EO backbone, including unseen ones.
+## 9. Reproducibility
 
-## 8. Reproducibility
-
-- Code, configs, run records (git commit, seed, checksums, timings) and per-chip counts for every number are in this repository. The frozen upsampler's checksum is in `results/step_2_8_freeze.json`.
-- **Compute (H100, billed as whole 4-GPU nodes):** 12.6 GPU-h for the diagnostics (Part 1), 20.0 GPU-h for training and evaluation (Part 2), and 87.5 GPU-h for the trained literature upsamplers, GEO-Bench and TerraMind-base (Part 2b).
-- The TerraMind-base upsampler's checksum is in `results/step_2_8_freeze_base.json`.
-- Three upstream issues are documented, with the fixes we used: PANGAEA (`patches/`), TerraMesh metadata (decision D32) and released-upsampler loading.
+- **Records:** code, configs, run records (git commit, seed, checksums, timings) and per-chip counts for every number are in this repository.
+- **Frozen upsampler:** checksum in `results/step_2_8_freeze_base.json`.
+- **Compute (H100, billed as whole 4-GPU nodes):**
+  - 32.8 GPU-h for this evaluation (Part 2c);
+  - 87.5 GPU-h for the TerraMind-base training and the earlier evaluations (Part 2b);
+  - 32.6 GPU-h for the TerraMind-tiny pilot.
+- **Upstream issues** documented with our fixes: PANGAEA (`patches/`), TerraMesh metadata (D32), released-upsampler loading.
