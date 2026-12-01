@@ -1,0 +1,32 @@
+{
+  "run_id": "step_2_12_upernet_ours_sen1floods11_S2_s0_base",
+  "step": "2.12",
+  "method": "upernet_ours",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "experiments": [
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_ours_sen1floods11_S2_s0/20261201_025810_f21eb0_terramind_base_seg_upernet_ours_sen1floods11",
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_ours_sen1floods11_S2_s1/20261201_040920_3e4da5_terramind_base_seg_upernet_ours_sen1floods11",
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_ours_sen1floods11_S2_s2/20261201_050138_4e4088_terramind_base_seg_upernet_ours_sen1floods11"
+    ],
+    "split": "val",
+    "scorer": "eoup windows (D49)"
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T08:00:11",
+  "end": "2026-12-01T08:00:11",
+  "wall_seconds": 0.09537029266357422,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 7.290512384
+  }
+}

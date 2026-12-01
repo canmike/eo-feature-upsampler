@@ -1,0 +1,35 @@
+{
+  "run_id": "featup_base",
+  "step": "2.7",
+  "method": "featup",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "method": "featup",
+    "encoder": "base",
+    "steps": 29572,
+    "default_steps": 29572,
+    "time_limit_min": 200,
+    "batch_size": 4,
+    "band_p_all": 0.5,
+    "seed": 0
+  },
+  "git": {
+    "commit": "b0b1ef5e4579e00c005d75c63d7418e06f20ba0d",
+    "dirty": false
+  },
+  "checksums": {
+    "last.pt": "244ee9df36f990aed6e084cac3a34c7ea1cb2f71ddfcdcd785474f4601b24e82"
+  },
+  "start": "2026-12-01T00:48:48",
+  "end": "2026-12-01T04:08:50",
+  "wall_seconds": 12001.65834403038,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 15.834694144
+  }
+}

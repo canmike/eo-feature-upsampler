@@ -1,0 +1,11 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,mIoU,41.981
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_0,36.653
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_1,36.348
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_2,29.493
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_3,77.564
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_4,28.885
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_5,23.318
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_6,58.242
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_7,29.691
+step_2_12_terramind_base_upernet_sacrop_S2_s0,2.12,upernet_frozen,terramind_base,sacrop,val,S2,0,IoU_8,57.637

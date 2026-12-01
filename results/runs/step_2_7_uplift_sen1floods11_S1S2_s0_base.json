@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_7_uplift_sen1floods11_S1S2_s0_base",
+  "step": "2.7",
+  "method": "uplift",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1008,
+    "val_chips": 89,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T07:53:27",
+  "end": "2026-12-01T07:53:27",
+  "wall_seconds": 0.04658770561218262,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 15.477451776
+  }
+}

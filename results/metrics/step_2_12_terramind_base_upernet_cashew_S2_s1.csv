@@ -1,0 +1,7 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,mIoU,86.553
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,IoU_0,84.443
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,IoU_1,88.408
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,IoU_2,81.557
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,IoU_3,91.066
+step_2_12_terramind_base_upernet_cashew_S2_s1,2.12,upernet_frozen,terramind_base,cashew,val,S2,1,IoU_4,87.29

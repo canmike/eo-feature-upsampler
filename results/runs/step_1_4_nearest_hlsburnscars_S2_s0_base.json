@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_4_nearest_hlsburnscars_S2_s0_base",
+  "step": "1.4",
+  "method": "nearest",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1944,
+    "val_chips": 54,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T01:04:27",
+  "end": "2026-12-01T01:04:28",
+  "wall_seconds": 0.3076510429382324,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 13.154074624
+  }
+}

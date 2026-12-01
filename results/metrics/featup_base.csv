@@ -1,0 +1,6 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+featup_base,2.7,featup,terramind_base,terramesh,train,mixed,0,steps,3527.0
+featup_base,2.7,featup,terramind_base,terramesh,train,mixed,0,train_loss_last100,-0.39132976002372794
+featup_base,2.7,featup,terramind_base,terramesh,train,mixed,0,it_per_s,0.29387776633675766
+featup_base,2.7,featup,terramind_base,terramesh,train,mixed,0,norm_ratio,1.0807958841323853
+featup_base,2.7,featup,terramind_base,terramesh,train,mixed,0,finite,1.0

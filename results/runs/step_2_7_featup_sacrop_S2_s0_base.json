@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_7_featup_sacrop_S2_s0_base",
+  "step": "2.7",
+  "method": "featup",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 3000,
+    "val_chips": 1000,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T07:49:42",
+  "end": "2026-12-01T07:49:43",
+  "wall_seconds": 0.28522825241088867,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 11.160606208
+  }
+}

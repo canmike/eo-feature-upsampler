@@ -1,0 +1,32 @@
+{
+  "run_id": "step_2_12_upernet_raw_mados_S2_s1_base",
+  "step": "2.12",
+  "method": "upernet_raw",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "experiments": [
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_raw_mados_S2_s0/20261201_051409_c7028b_terramind_base_seg_upernet_raw_mados",
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_raw_mados_S2_s1/20261201_054517_1e8cf7_terramind_base_seg_upernet_raw_mados",
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_raw_mados_S2_s2/20261201_060808_ff61d6_terramind_base_seg_upernet_raw_mados"
+    ],
+    "split": "val",
+    "scorer": "eoup windows (D49)"
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T07:55:06",
+  "end": "2026-12-01T07:55:07",
+  "wall_seconds": 0.08199024200439453,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 2.750247936
+  }
+}

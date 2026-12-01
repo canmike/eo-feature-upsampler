@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_7_uplift_biomassters_S2_s1_base",
+  "step": "2.7",
+  "method": "uplift",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 7252,
+    "val_chips": 809,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T08:09:46",
+  "end": "2026-12-01T08:09:46",
+  "wall_seconds": 0.05559110641479492,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 27.37857536
+  }
+}

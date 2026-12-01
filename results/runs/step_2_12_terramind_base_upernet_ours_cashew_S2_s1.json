@@ -1,0 +1,59 @@
+{
+  "run_id": "step_2_12_terramind_base_upernet_ours_cashew_S2_s1",
+  "step": "2.12",
+  "method": "upernet_ours_frozen",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "args": {
+      "step": "2.12",
+      "task": "cashew",
+      "encoder": "terramind_base",
+      "decoder": "upernet_ours",
+      "subset": "S2",
+      "seed": 1,
+      "epochs": 80,
+      "precision": "bfp16",
+      "num_workers": 14,
+      "extra": [],
+      "eval_test": false,
+      "trained_step": null
+    },
+    "overrides": [
+      "task=segmentation",
+      "dataset=cashew",
+      "dataset.root_path=/p/project1/hai_1367/hucko2/eo-feature-upsampler/data/cashew",
+      "decoder=seg_upernet_ours",
+      "criterion=cross_entropy",
+      "task.trainer.n_epochs=80",
+      "task.trainer.precision=bfp16",
+      "seed=1",
+      "work_dir=/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_ours_cashew_S2_s1",
+      "use_wandb=false",
+      "hydra.searchpath=[file:///p/project1/hai_1367/hucko2/eo-feature-upsampler/configs/pangaea]",
+      "encoder=terramind_base",
+      "encoder.task=cashew",
+      "encoder.subset=S2",
+      "preprocessing=seg_wo_norm",
+      "encoder.input_bands={optical:[B1,B2,B3,B4,B5,B6,B7,B8,B9,B11,B12]}",
+      "num_workers=14",
+      "test_num_workers=14"
+    ]
+  },
+  "git": {
+    "commit": "f862fe0b406329dc9f406fda3726bfde47d31715",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T03:53:05",
+  "end": "2026-12-01T04:26:14",
+  "wall_seconds": 1989.8103716373444,
+  "host": "jrc0933",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}
