@@ -24,7 +24,6 @@ import pandas as pd
 
 from eoup.data.cache import WindowCache
 from eoup.data.tasks import TASKS
-from eoup.data.windows import WINDOW
 from eoup.encoders.terramind import ENCODER
 from eoup.eval.base_report import DECODER_OURS, METHODS, OURS, OUT, SUBSETS, label
 from eoup.eval.bootstrap import resample_weights, resampled_scores
@@ -66,10 +65,11 @@ def label_stats(task: str, split: str, chip_ids: list[str]) -> np.ndarray:
     w, labels = cache.windows, cache.load("labels")
     stats = {}
     for _, g in w.groupby("chip_index", sort=True):
-        h, ww = max(WINDOW, int(g.chip_h.iloc[0])), max(WINDOW, int(g.chip_w.iloc[0]))
+        win = TASKS[task].window
+        h, ww = max(win, int(g.chip_h.iloc[0])), max(win, int(g.chip_w.iloc[0]))
         y = np.zeros((h, ww), np.float64)
-        for win, y0, x0 in zip(g.window_id, g.y0, g.x0):
-            y[y0:y0 + WINDOW, x0:x0 + WINDOW] = labels[win]
+        for k, y0, x0 in zip(g.window_id, g.y0, g.x0):
+            y[y0:y0 + win, x0:x0 + win] = labels[k]
         stats[g.chip_id.iloc[0]] = [y.size, y.sum(), (y ** 2).sum()]
     return np.array([stats[c] for c in chip_ids])
 

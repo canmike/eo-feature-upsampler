@@ -1,0 +1,5 @@
+# J21 phase 1 (Part 2d validation, D52-D54; TerraMind-base): cache windows, inputs and features of the four GEO-Bench-2 datasets (train, val).
+export EOUP_ENCODER=base && python scripts/cache_inputs.py --task pastis --split train --num-workers 14 && python scripts/cache_inputs.py --task pastis --split val --num-workers 14
+export EOUP_ENCODER=base && python scripts/cache_inputs.py --task cloudsen12 --split train --num-workers 14 && python scripts/cache_inputs.py --task cloudsen12 --split val --num-workers 14
+export EOUP_ENCODER=base && python scripts/cache_inputs.py --task fotw --split train --num-workers 14 && python scripts/cache_inputs.py --task fotw --split val --num-workers 14
+export EOUP_ENCODER=base && python scripts/cache_inputs.py --task kurosiwo --split train --num-workers 14 && python scripts/cache_inputs.py --task kurosiwo --split val --num-workers 14

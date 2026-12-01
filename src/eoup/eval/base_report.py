@@ -1,4 +1,4 @@
-"""Methods and tasks of the Part 2c TerraMind-base report (docs/PART2C_PLAN.md), shared by
+"""Methods and tasks of the TerraMind-base report (Part 2c, docs/PART2C_PLAN.md; Part 2d datasets, D52), shared by
 ``scripts/base_report_summary.py`` (tables) and ``scripts/base_report_figures.py``."""
 
 from __future__ import annotations
@@ -32,7 +32,9 @@ METHODS = {
 ORACLES = {"oracle_nearest": "Perfect patch labels, nearest", "oracle_bilinear": "Perfect patch labels, bilinear"}
 SUBSETS = [("sen1floods11", "S2"), ("sen1floods11", "S1+S2"), ("sen1floods11", "S1"), ("mados", "S2"),
            ("hlsburnscars", "S2"), ("cashew", "S2"), ("sacrop", "S2"), ("ai4smallfarms", "S2"),
-           ("biomassters", "S2"), ("biomassters", "S1+S2"), ("biomassters", "S1")]
+           ("biomassters", "S2"), ("biomassters", "S1+S2"), ("biomassters", "S1"),
+           # Part 2d (D52): GEO-Bench-2
+           ("fotw", "S2"), ("kurosiwo", "S1"), ("cloudsen12", "S2"), ("pastis", "S2")]
 
 
 
