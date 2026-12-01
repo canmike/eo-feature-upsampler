@@ -1,4 +1,4 @@
-# Part 2d plan: four GEO-Bench-2 segmentation datasets on TerraMind-base (draft for the PI, 2026-12-01)
+# Part 2d plan: four GEO-Bench-2 segmentation datasets on TerraMind-base (approved by the PI 2026-12-01, D52: scenario A, cap 45 GPU-h)
 
 ## Goal
 
@@ -42,7 +42,7 @@ These follow the existing protocol (frozen encoder, single date, 224-px windows,
 | --- | --- | --- |
 | Inputs | FTW, CloudSEN12, PASTIS: **S2 only**. Kuro Siwo: **S1 only** (VV, VH; linear power converted to dB; S1GRD modality). | Our upsampler takes S1/S2 only. PASTIS S1+S2 would add a subset for little gain; Kuro Siwo's DEM is not an input of ours. |
 | One date per chip | **FTW:** the window (A or B) with the lower median blue reflectance (a cloud and snow proxy). **PASTIS:** among the June–August dates, the one with the lowest median blue reflectance. **Kuro Siwo:** the post-flood image. Both rules use the image only, never the labels. | Our protocol is single-date. In the first FTW sample checked, window B is cloud-covered (all bands ≈ 6,500). PANGAEA's single-date PASTIS rule takes the last date (October, after harvest), where parcels are barely visible. |
-| Labels | **FTW:** 3 classes as given; IoU of the "field boundary" class reported as the main class. **PASTIS:** background + 18 crops (19 classes), void label ignored. **CloudSEN12:** 4 classes as given. **Kuro Siwo:** see PI decision 3; "no data" is ignored in both options. | Benchmark label sets wherever they are well posed for a single image. |
+| Labels | **FTW:** 3 classes as given; IoU of the "field boundary" class reported as the main class. **PASTIS:** background + 18 crops (19 classes), void label ignored. **CloudSEN12:** 4 classes as given. **Kuro Siwo:** the benchmark's 3 classes (no water, permanent water, flood; PI, D52), "no data" ignored. | Benchmark label sets wherever they are well posed for a single image. |
 | Training windows | **One window per training chip** (seeded random choice among the D3 windows), so at most 4,000 per dataset. Same windows for every method. | Matters only for CloudSEN12 (512 px chips: 16,000 windows under D3). Linear heads do not need more, and SA-crop used 3,000. |
 | Val / test | Full GEO-Bench-2 splits; D3 sliding windows (256 px → 4 windows, 512 px → 9). | Every pixel scored; official splits. |
 | PASTIS 128 px chips | Padded to 224 with zeros, labels padded with "ignore" (existing D3 rule; PANGAEA pads the same way). The content covers 8 × 8 of the 14 × 14 patches. | No resizing (it would change the GSD). |
@@ -181,3 +181,9 @@ report, as in D51.
 
    From a single post-flood radar image, permanent water and flood look the same; telling them apart needs the pre-flood images, which our single-date protocol does not use. Under (b), the line between permanent water and flood would add boundaries that no single-date method can see.
 4. **Confirm the protocol choices in section 2:** one date per chip by the cloud proxy; one training window per chip; PASTIS zero-padding; saved conv heads.
+
+**PI answers (2026-12-01, D52):**
+1. Scenario A, cap 45 GPU-h.
+2. UPerNet plain + ours, 1 seed.
+3. Kuro Siwo keeps the benchmark's 3 classes.
+4. The other protocol choices stand. PASTIS input size is still open: the PI asked whether the architecture can run on 128-px chips directly instead of zero-padding them to 224.
