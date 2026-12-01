@@ -9,6 +9,8 @@ Each run writes one record per seed with per-chip counts (``write_runs``).
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -17,16 +19,16 @@ import torch
 from eoup.baselines.filters import guided_filter, joint_bilateral_upsampling
 from eoup.data.cache import subset_key
 from eoup.data.tasks import TASKS
-from eoup.data.windows import WINDOW
 from eoup.encoders.terramind import ENCODER_NAME, RUN_SUFFIX
-from eoup.eval.heads import HeadConfig, LinearHeads, train_conv_heads, train_linear_heads, train_linear_heads_full
+from eoup.eval.heads import (GroupedConvHeads, HeadConfig, LinearHeads, train_conv_heads, train_linear_heads,
+                             train_linear_heads_full)
 from eoup.eval.part1 import DEVICE, FeatureSource, TrainSet, ValSet, evaluate, ours_guidance, raw_channels, subset_rows
 from eoup.eval.records import RunRecord
 from eoup.paths import CHECKPOINT_ROOT
 from eoup.upsamplers.model import load_upsampler
 from eoup.upsamplers.released import bilinear
 
-HEADS_DIR = CHECKPOINT_ROOT / "part1_heads"
+HEADS_DIR = Path(os.environ.get("EOUP_HEADS_DIR", CHECKPOINT_ROOT / "part1_heads"))  # override: smoke tests
 Predictor = Callable[[np.ndarray], torch.Tensor]
 
 
@@ -58,6 +60,22 @@ def write_runs(task: str, subset: str, method: str, step: str, seeds: list[int],
 
 def heads_path(task: str, subset: str, method: str):
     return HEADS_DIR / f"{task}_{subset_key(subset)}_{method}{RUN_SUFFIX}.pt"
+
+
+def save_heads(task: str, subset: str, method: str, heads: LinearHeads | GroupedConvHeads) -> None:
+    """Save a validation run's heads; test scoring reuses them (D38). Conv heads are saved since
+    Part 2d (D52); earlier tasks' conv heads were retrained on test."""
+    HEADS_DIR.mkdir(parents=True, exist_ok=True)
+    torch.save(heads.state() if isinstance(heads, LinearHeads) else {"conv": heads.checkpoint()},
+               heads_path(task, subset, method))
+
+
+def load_conv_heads(task: str, subset: str, method: str) -> GroupedConvHeads | None:
+    path = heads_path(task, subset, method)
+    if not path.exists():
+        return None
+    state = torch.load(path)
+    return GroupedConvHeads.from_checkpoint(state["conv"]).to(DEVICE) if "conv" in state else None
 
 
 def load_linear_heads(task: str, subset: str, method: str) -> LinearHeads | None:
@@ -92,7 +110,7 @@ def ours_full_features(run_id: str, ts: TrainSet, chunk: int = 32) -> torch.Tens
     for i in range(0, len(ts.rows), chunk):
         with torch.autocast("cuda", dtype=torch.bfloat16):
             g = ours_guidance(model.variant, ts.spec, ts.subset, arrays, ts.rows[i:i + chunk])
-            out.append(model(g, ts.feats[i:i + chunk].float(), (WINDOW, WINDOW)).to(torch.bfloat16))
+            out.append(model(g, ts.feats[i:i + chunk].float(), (ts.window, ts.window)).to(torch.bfloat16))
     return torch.cat(out)
 
 
@@ -108,7 +126,8 @@ def train_and_evaluate(method: str, ts: TrainSet, val: ValSet, scorer, seeds: li
         predict = linear_predictor(method, heads, src)
     elif method == "rawcat_conv":
         raw = ts.raw_all()
-        make = lambda idx: torch.cat([bilinear(ts.feats[idx].float(), (WINDOW, WINDOW)), raw[idx].float()], 1)  # noqa: E731
+        size = (ts.window, ts.window)
+        make = lambda idx: torch.cat([bilinear(ts.feats[idx].float(), size), raw[idx].float()], 1)  # noqa: E731
         heads = train_conv_heads(make, ts.labels, full_valid, ts.feats.shape[1] + raw_channels(spec, subset),
                                  out_dim, spec.kind, seeds, cfg)
         del raw
@@ -138,9 +157,9 @@ def train_and_evaluate(method: str, ts: TrainSet, val: ValSet, scorer, seeds: li
 
 
 def patch_scores(heads: LinearHeads, val: ValSet, subset: str, rows: np.ndarray, seg: bool) -> torch.Tensor:
-    """Step 1.4 heads applied to every patch: (B, S*K, 14, 14) probabilities (seg) or values."""
+    """Step 1.4 heads applied to every patch: (B, S*K, g, g) probabilities (seg) or values."""
     feats = torch.from_numpy(val.feats[subset][rows].astype(np.float32)).to(DEVICE)
-    s = heads(feats)                                                 # (S, B, K, 14, 14)
+    s = heads(feats)                                                 # (S, B, K, g, g)
     if seg:
         s = s.softmax(2)
     return s.transpose(0, 1).flatten(1, 2)
@@ -152,13 +171,14 @@ def filter_predictor(family: str, a: float, b: float, heads: LinearHeads, val: V
     bilateral upsampling (sigma_spatial a, sigma_range b)."""
     seg = val.spec.kind == "segmentation"
     src = FeatureSource(val, "bilinear", subset)
+    win = val.window
 
     def predict(r):
         scores = patch_scores(heads, val, subset, r, seg)
         guide = src.guidance(r)
         if family == "guided_filter":
-            out = guided_filter(bilinear(scores, (WINDOW, WINDOW)), guide, int(a), b)
+            out = guided_filter(bilinear(scores, (win, win)), guide, int(a), b)
         else:
             out = joint_bilateral_upsampling(scores, guide, a, b)
-        return out.view(len(r), n_seeds, -1, WINDOW, WINDOW).transpose(0, 1)
+        return out.view(len(r), n_seeds, -1, win, win).transpose(0, 1)
     return predict

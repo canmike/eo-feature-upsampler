@@ -20,7 +20,7 @@ from eoup.data.cache import WindowCache, subset_key
 from eoup.baselines.trained import is_trained_method, load_trained
 from eoup.data.rgb import imagenet_normalize, s1_guidance
 from eoup.data.tasks import TASKS, TaskSpec
-from eoup.data.windows import WINDOW, WindowMerger
+from eoup.data.windows import WindowMerger
 from eoup.encoders.terramind import PATCH, TM_BANDS, standardize
 from eoup.eval.metrics import RegScorer, SegScorer
 from eoup.upsamplers.model import load_upsampler, pack_guidance
@@ -68,8 +68,8 @@ class TrainSet:
     spec: TaskSpec
     subset: str
     rows: np.ndarray
-    feats: torch.Tensor        # (N, 192, 14, 14) float16
-    labels: torch.Tensor       # (N, 224, 224)
+    feats: torch.Tensor        # (N, D, g, g) float16, g = window / 16
+    labels: torch.Tensor       # (N, window, window)
     pix: torch.Tensor          # (N, K) int64, -1 = none
     cache: WindowCache
 
@@ -93,10 +93,14 @@ class TrainSet:
         flat = up.flatten(2)
         return torch.gather(flat, 2, self.pix.clamp(min=0)[:, None, :].expand(-1, flat.shape[1], -1)).transpose(1, 2)
 
+    @property
+    def window(self) -> int:
+        return self.spec.window
+
     def bilinear_sampled(self, chunk: int = 64) -> torch.Tensor:
         out = []
         for i in range(0, len(self.rows), chunk):
-            up = bilinear(self.feats[i:i + chunk].float(), (WINDOW, WINDOW))
+            up = bilinear(self.feats[i:i + chunk].float(), (self.window, self.window))
             flat = up.flatten(2)
             p = self.pix[i:i + chunk].clamp(min=0)
             out.append(torch.gather(flat, 2, p[:, None, :].expand(-1, flat.shape[1], -1)).transpose(1, 2).half())
@@ -104,11 +108,12 @@ class TrainSet:
 
     def nearest_sampled(self, chunk: int = 64) -> torch.Tensor:
         """Features at the sampled pixels without upsampling: each pixel's own patch vector."""
-        grid = WINDOW // PATCH
+        win = self.window
+        grid = win // PATCH
         out = []
         for i in range(0, len(self.rows), chunk):
             p = self.pix[i:i + chunk].clamp(min=0)
-            patch = (p // WINDOW // PATCH) * grid + (p % WINDOW) // PATCH
+            patch = (p // win // PATCH) * grid + (p % win) // PATCH
             flat = self.feats[i:i + chunk].flatten(2)
             out.append(torch.gather(flat, 2, patch[:, None, :].expand(-1, flat.shape[1], -1)).transpose(1, 2).half())
         return torch.cat(out)
@@ -166,13 +171,23 @@ class ValSet:
         for chip_id, g in sub.groupby("chip_index", sort=True):
             yield g.chip_id.iloc[0], g.window_id.to_numpy()
 
+    @property
+    def window(self) -> int:
+        return self.spec.window
+
+    def chip_shape(self, wins: np.ndarray) -> tuple[int, int]:
+        """Size of a chip's merged map: the chip, or the window if the chip was padded."""
+        w = self.windows.iloc[wins]
+        return max(self.window, int(w.chip_h.iloc[0])), max(self.window, int(w.chip_w.iloc[0]))
+
     def chip_label(self, wins: np.ndarray) -> torch.Tensor:
         w = self.windows.iloc[wins]
-        h, ww = max(WINDOW, int(w.chip_h.iloc[0])), max(WINDOW, int(w.chip_w.iloc[0]))
+        h, ww = self.chip_shape(wins)
         fill = self.spec.ignore_index if self.spec.kind == "segmentation" else 0
         out = np.full((h, ww), fill, dtype=self.arrays["labels"].dtype)
-        for win, y, x in zip(wins, w.y0, w.x0):
-            out[y:y + WINDOW, x:x + WINDOW] = self.arrays["labels"][win]
+        win = self.window
+        for k, y, x in zip(wins, w.y0, w.x0):
+            out[y:y + win, x:x + win] = self.arrays["labels"][k]
         return torch.from_numpy(out).to(DEVICE)
 
 
@@ -201,7 +216,7 @@ def evaluate(val: ValSet, rows: np.ndarray, predict: Predictor, n_seeds: int, sc
     chip_ids, counts = [], []
     for chip_id, wins in val.chips(rows):
         w = val.windows.iloc[wins]
-        h, ww = max(WINDOW, int(w.chip_h.iloc[0])), max(WINDOW, int(w.chip_w.iloc[0]))
+        h, ww = val.chip_shape(wins)
         merger = None
         for i in range(0, len(wins), batch):
             b = wins[i:i + batch]
@@ -224,7 +239,7 @@ def evaluate(val: ValSet, rows: np.ndarray, predict: Predictor, n_seeds: int, sc
 
 
 class FeatureSource:
-    """Full-resolution validation features (B, 192, 224, 224) for a method and subset."""
+    """Full-resolution evaluation features (B, D, window, window) for a method and subset."""
 
     def __init__(self, val: ValSet, method: str, subset: str):
         self.val, self.method, self.subset = val, method, subset
@@ -244,15 +259,16 @@ class FeatureSource:
 
     def __call__(self, rows: np.ndarray) -> torch.Tensor:
         feats = torch.from_numpy(self.val.feats[self.subset][rows].astype(np.float32)).to(DEVICE)
+        size = (self.val.window, self.val.window)
         if self.method in ("bilinear", "bilinear_full", "rawcat_linear", "rawcat_conv"):
-            return bilinear(feats, (WINDOW, WINDOW))
+            return bilinear(feats, size)
         if self.method == "nearest":
-            return nearest(feats, (WINDOW, WINDOW))
+            return nearest(feats, size)
         g = self.val.arrays["ctrl_index"][rows] if self.method.endswith("_ctrl") else rows
         if self.method.startswith("ours_"):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 g_ = ours_guidance(self.model.variant, self.val.spec, self.subset, self.val.arrays, g)
-                return self.model(g_, feats, (WINDOW, WINDOW)).float()
+                return self.model(g_, feats, size).float()
         rgb = torch.from_numpy(self.val.arrays["rgb"][g]).to(DEVICE)
         if is_trained_method(self.method):          # 4 windows per call: UPLiFT at 768-d needs ~5 GB per window
             return torch.cat([self.model(imagenet_normalize(rgb[i:i + 4]), feats[i:i + 4]) for i in range(0, len(rows), 4)])
@@ -274,7 +290,8 @@ class FeatureSource:
         return torch.from_numpy(s1_guidance(self.val.arrays["s1"][rows].astype(np.float32))).to(DEVICE)
 
 
-def anyup_window_mask(ratio: float = 0.1) -> torch.Tensor:
-    """(224*224, 196) bool: patches inside AnyUp's attention window of each pixel (step 1.8)."""
+def anyup_window_mask(window: int = 224, ratio: float = 0.1) -> torch.Tensor:
+    """(window^2, g^2) bool: patches inside AnyUp's attention window of each pixel (step 1.8)."""
     from anyup.layers.attention.attention_masking import compute_attention_mask
-    return ~compute_attention_mask(WINDOW, WINDOW, 14, 14, ratio).to(DEVICE)
+    g = window // PATCH
+    return ~compute_attention_mask(window, window, g, g, ratio).to(DEVICE)

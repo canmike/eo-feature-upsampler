@@ -1,0 +1,93 @@
+# GEO-Bench-2 cloudsen12 for PANGAEA (Part 2d, D52), written by scripts/geobench2_configs.py.
+# Stats in our reader's units over every 10th training chip (valid pixels); min/max = 1st/99th pct.
+_target_: eoup.data.geobench_pangaea.GeoBench2Pangaea
+dataset_name: cloudsen12
+geobench2: cloudsen12
+root_path: ./data/geobench2
+download_url: ''
+auto_download: false
+img_size: 512
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 4
+classes:
+- clear
+- thick cloud
+- thin cloud
+- cloud shadow
+distribution:
+- 0.54667
+- 0.25097
+- 0.11218
+- 0.09018
+bands:
+  optical:
+  - B1
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  - B8
+  - B8A
+  - B9
+  - B11
+  - B12
+data_mean:
+  optical:
+  - 1855.85
+  - 1905.307
+  - 2057.617
+  - 2089.234
+  - 2443.541
+  - 2996.374
+  - 3190.136
+  - 3243.243
+  - 3308.506
+  - 4036.64
+  - 2443.209
+  - 1882.996
+data_std:
+  optical:
+  - 2572.744
+  - 2533.66
+  - 2395.501
+  - 2393.006
+  - 2363.327
+  - 2109.239
+  - 2025.272
+  - 2043.12
+  - 1952.774
+  - 3082.003
+  - 1524.16
+  - 1421.595
+data_min:
+  optical:
+  - 0.0
+  - 60.0
+  - 116.0
+  - 72.0
+  - 72.0
+  - 56.0
+  - 56.0
+  - 52.0
+  - 48.0
+  - 16.0
+  - 44.0
+  - 40.0
+data_max:
+  optical:
+  - 11232.0
+  - 11184.0
+  - 10880.0
+  - 10696.0
+  - 10960.0
+  - 10492.0
+  - 10124.0
+  - 10272.0
+  - 9812.0
+  - 15804.0
+  - 7200.0
+  - 6240.0

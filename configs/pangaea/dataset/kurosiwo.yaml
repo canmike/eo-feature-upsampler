@@ -1,0 +1,41 @@
+# GEO-Bench-2 kuro_siwo for PANGAEA (Part 2d, D52), written by scripts/geobench2_configs.py.
+# Stats in our reader's units over every 10th training chip (valid pixels); min/max = 1st/99th pct.
+_target_: eoup.data.geobench_pangaea.GeoBench2Pangaea
+dataset_name: kuro_siwo
+geobench2: kuro_siwo
+root_path: ./data/geobench2
+download_url: ''
+auto_download: false
+img_size: 224
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 3
+classes:
+- no water
+- permanent water
+- flood
+distribution:
+- 0.8831
+- 0.02325
+- 0.09365
+bands:
+  sar:
+  - VV
+  - VH
+data_mean:
+  sar:
+  - -10.671
+  - -17.669
+data_std:
+  sar:
+  - 4.425
+  - 5.147
+data_min:
+  sar:
+  - -24.657
+  - -33.132
+data_max:
+  sar:
+  - -1.367
+  - -8.604

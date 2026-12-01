@@ -24,8 +24,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-WINDOW = 224
-
 
 @dataclass(frozen=True)
 class HeadConfig:
@@ -61,6 +59,7 @@ class GroupedConvHeads(nn.Module):
         super().__init__()
         s = len(seeds)
         self.s, self.out_ch = s, out_ch
+        self.seeds, self.in_ch, self.width = list(seeds), in_ch, width
         self.c1 = nn.Conv2d(s * in_ch, s * width, 3, padding=1, groups=s)
         self.c2 = nn.Conv2d(s * width, s * width, 3, padding=1, groups=s)
         self.c3 = nn.Conv2d(s * width, s * out_ch, 1, groups=s)
@@ -83,6 +82,16 @@ class GroupedConvHeads(nn.Module):
     def shared(self, x: torch.Tensor) -> torch.Tensor:
         """Same input for every seed (validation): (B, in_ch, H, W) -> (S, B, K, H, W)."""
         return self(x.repeat(1, self.s, 1, 1))
+
+    def checkpoint(self) -> dict:
+        return {"seeds": self.seeds, "in_ch": self.in_ch, "out_ch": self.out_ch, "width": self.width,
+                "state": {k: v.detach().cpu() for k, v in self.state_dict().items()}}
+
+    @classmethod
+    def from_checkpoint(cls, ckpt: dict) -> "GroupedConvHeads":
+        heads = cls(ckpt["seeds"], ckpt["in_ch"], ckpt["out_ch"], ckpt["width"])
+        heads.load_state_dict(ckpt["state"])
+        return heads.eval()
 
 
 def _seed_loss(pred: torch.Tensor, target: torch.Tensor, valid: torch.Tensor, kind: str,

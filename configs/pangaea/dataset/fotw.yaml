@@ -1,0 +1,51 @@
+# GEO-Bench-2 fotw for PANGAEA (Part 2d, D52), written by scripts/geobench2_configs.py.
+# Stats in our reader's units over every 10th training chip (valid pixels); min/max = 1st/99th pct.
+_target_: eoup.data.geobench_pangaea.GeoBench2Pangaea
+dataset_name: fotw
+geobench2: fotw
+root_path: ./data/geobench2
+download_url: ''
+auto_download: false
+img_size: 256
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 3
+classes:
+- background
+- field
+- field boundary
+distribution:
+- 0.65896
+- 0.31283
+- 0.02821
+bands:
+  optical:
+  - B4
+  - B3
+  - B2
+  - B8
+data_mean:
+  optical:
+  - 699.512
+  - 737.132
+  - 487.737
+  - 3019.638
+data_std:
+  optical:
+  - 597.573
+  - 470.409
+  - 416.453
+  - 1077.471
+data_min:
+  optical:
+  - 74.0
+  - 111.0
+  - 72.0
+  - 92.0
+data_max:
+  optical:
+  - 2510.0
+  - 2060.0
+  - 1703.0
+  - 5609.0

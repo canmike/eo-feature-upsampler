@@ -1,0 +1,113 @@
+# GEO-Bench-2 pastis for PANGAEA (Part 2d, D52), written by scripts/geobench2_configs.py.
+# Stats in our reader's units over every 10th training chip (valid pixels); min/max = 1st/99th pct.
+_target_: eoup.data.geobench_pangaea.GeoBench2Pangaea
+dataset_name: pastis
+geobench2: pastis
+root_path: ./data/geobench2
+download_url: ''
+auto_download: false
+img_size: 128
+multi_temporal: false
+multi_modal: false
+ignore_index: -1
+num_classes: 19
+classes:
+- background
+- meadow
+- soft winter wheat
+- corn
+- winter barley
+- winter rapeseed
+- spring barley
+- sunflower
+- grapevine
+- beet
+- winter triticale
+- winter durum wheat
+- fruits, vegetables, flowers
+- potatoes
+- leguminous fodder
+- soybeans
+- orchard
+- mixed cereal
+- sorghum
+distribution:
+- 0.43409
+- 0.18982
+- 0.09202
+- 0.109
+- 0.02197
+- 0.01965
+- 0.00658
+- 0.00983
+- 0.02078
+- 0.01045
+- 0.00654
+- 0.00797
+- 0.01059
+- 0.0049
+- 0.02091
+- 0.01529
+- 0.00967
+- 0.00557
+- 0.00439
+bands:
+  optical:
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  - B8
+  - B8A
+  - B11
+  - B12
+data_mean:
+  optical:
+  - 399.652
+  - 684.442
+  - 630.386
+  - 1087.1
+  - 2627.405
+  - 3224.087
+  - 3427.955
+  - 3542.637
+  - 2059.101
+  - 1189.239
+data_std:
+  optical:
+  - 437.127
+  - 470.316
+  - 632.776
+  - 558.611
+  - 669.629
+  - 880.985
+  - 947.268
+  - 923.284
+  - 763.567
+  - 698.073
+data_min:
+  optical:
+  - 60.0
+  - 194.0
+  - 50.0
+  - 351.0
+  - 1217.0
+  - 1372.0
+  - 1340.0
+  - 1490.0
+  - 695.0
+  - 295.0
+data_max:
+  optical:
+  - 1876.0
+  - 2320.0
+  - 2797.0
+  - 2943.0
+  - 4438.0
+  - 5398.0
+  - 5665.0
+  - 5702.0
+  - 4279.0
+  - 3523.0

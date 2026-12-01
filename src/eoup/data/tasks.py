@@ -41,6 +41,9 @@ class TaskSpec:
     subsets: tuple[str, ...] = field(default=("S2",))
     pangaea_overrides: tuple[tuple[str, object], ...] = ()  # applied to PANGAEA's dataset config
     geobench: str | None = None  # GEO-Bench dataset name: read by eoup.data.geobench instead of PANGAEA
+    geobench2: str | None = None  # GEO-Bench-2 dataset name: read by eoup.data.geobench2 (Part 2d)
+    window: int = 224  # window size in px (D3); PASTIS runs at its native 128 (D53)
+    train_windows_per_chip: int | None = None  # keep this many (seeded random) of a chip's D3 train windows
 
     @property
     def classes(self) -> int:
@@ -92,6 +95,29 @@ TASKS: dict[str, TaskSpec] = {
         s2_bands=("B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B9", "B11", "B12"),
         s2_channels=(), s2_scale=1e4 / 255, s1_modality=None, s1_channels=(), gsd_m=10, geobench="m-SA-crop-type",
     ),
+    # GEO-Bench-2 (Part 2d, D52/D53): single date per chip, labels and units in eoup.data.geobench2
+    "fotw": TaskSpec(
+        name="fotw", kind="segmentation", num_classes=3, ignore_index=-1, main_class=2,   # field boundary
+        s2_modality="S2L2A", s2_bands=("B4", "B3", "B2", "B8"), s2_channels=(), s2_scale=1.0,
+        s1_modality=None, s1_channels=(), gsd_m=10, geobench2="fotw",
+    ),
+    "kurosiwo": TaskSpec(
+        name="kurosiwo", kind="segmentation", num_classes=3, ignore_index=-1, main_class=2,  # flood
+        s2_modality=None, s2_bands=(), s2_channels=(), s2_scale=1.0,
+        s1_modality="S1GRD", s1_channels=(0, 1), gsd_m=10, subsets=("S1",), geobench2="kuro_siwo",
+    ),
+    "cloudsen12": TaskSpec(
+        name="cloudsen12", kind="segmentation", num_classes=4, ignore_index=-1, main_class=None,
+        s2_modality="S2L2A",
+        s2_bands=("B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B9", "B11", "B12"),
+        s2_channels=(), s2_scale=1.0, s1_modality=None, s1_channels=(), gsd_m=10, geobench2="cloudsen12",
+        train_windows_per_chip=1,
+    ),
+    "pastis": TaskSpec(
+        name="pastis", kind="segmentation", num_classes=19, ignore_index=-1, main_class=None,
+        s2_modality="S2L2A", s2_bands=("B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B11", "B12"),
+        s2_channels=(), s2_scale=1.0, s1_modality=None, s1_channels=(), gsd_m=10, geobench2="pastis", window=128,
+    ),
 }
 
 
@@ -140,6 +166,9 @@ class TaskData:
         if self.spec.geobench:
             from eoup.data.geobench import GeoBenchSplit
             self._ds = GeoBenchSplit(self.spec.geobench, split, self.spec.s2_bands)
+        elif self.spec.geobench2:
+            from eoup.data.geobench2 import GeoBench2Split
+            self._ds = GeoBench2Split(self.spec.geobench2, split)
         else:
             self._ds = _pangaea_dataset(self.spec, split)
 
@@ -153,6 +182,10 @@ class TaskData:
         if self.spec.geobench:
             s2, label = self._ds[index]
             return Chip(chip_id=self.chip_id(index), label=label, s2=s2 * self.spec.s2_scale, s1=None)
+        if self.spec.geobench2:
+            s2, s1, label = self._ds[index]
+            return Chip(chip_id=self.chip_id(index), label=label, s1=s1,
+                        s2=None if s2 is None else s2 * self.spec.s2_scale)
         sample = self._ds[index]
         image = sample["image"]
         spec = self.spec

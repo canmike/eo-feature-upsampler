@@ -59,3 +59,38 @@ S1GRD and S1RTC; the first 500 samples are used. The full training metadata
 
 Imagenette (imagenette2-320) validation set, an ImageNet subset (D7); 500 images,
 centre-cropped and resized to 224².
+
+## GEO-Bench-2 datasets (Part 2d, D52/D53)
+
+Hugging Face `aialliance/<name>` (GEO-Bench-2), downloaded 2026-12-01 into `data/geobench2/<name>/` and read in
+place from the tortilla containers (`eoup.data.tortilla`, `eoup.data.geobench2`); GEO-Bench-2's splits.
+
+| Task | Dataset (files) | Chips train / val / test | Chip size | Bands used (units) | TerraMind modality | One date per chip |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fotw` | Fields of The World (1 file, 4.0 GB; 14 countries with open labels) | 4,000 / 1,000 / 2,000 | 256² | S2 R, G, B, NIR = B4, B3, B2, B8 (uint16 reflectance × 1e4) | S2L2A | window A or B, lower median blue |
+| `kurosiwo` | Kuro Siwo (1 file, 7.5 GB) | 4,000 / 1,000 / 2,000 | 224² | S1 VV, VH post-flood (linear power → dB); DEM not used | S1GRD | post-flood image |
+| `cloudsen12` | CloudSEN12+ (1 file, 9.9 GB; all "high"-quality labels) | 4,000 / 535 / 975 | 512² | S2 L2A B1–B12 without B10 (reflectance × 1e4); stored bands 13–14 (AOT ≈ 140, WVP ≈ 1,750) dropped | S2L2A | single image |
+| `pastis` | PASTIS (3 files, 53 GB) | 1,455 / 482 / 496 | 128² (native windows, D53) | S2 L2A B2–B8A, B11, B12 (int16 reflectance × 1e4; −10,000 and ≤ 0 = no data) | S2L2A | June–August date with ≥ 99% valid pixels and lowest median blue |
+
+Checks (CPU, 2026-12-01):
+- **FTW band order** is R, G, B, NIR (GEO-Bench-2's band registry). The band means agree: 699, 737, 488, 3,020, so
+  blue is the darkest visible band, as usual for L2A over land; over water pixels blue (186) is above red (166).
+- **FTW date rule:** window B is chosen for 47% / 45% / 44% of train / val / test chips. The chosen window still has
+  a median blue above 1,500 (likely cloud or snow) for 22 / 8 / 20 chips.
+- **PASTIS date rule:** every chip (train, val, test) has a June–August date with ≥ 99% valid pixels. Chosen month:
+  June 54%, July 13%, August 33% (train). Median blue of the chosen date: 271 (median), 617 (95th percentile); a few
+  chips stay cloudy (maximum 4,977).
+- **Kuro Siwo:** `invalid_data` = 0 marks 0.8% of pixels (sampled), ignored with mask code 3 ("no data"); no NaNs
+  found in 60 sampled chips (the reader would fill them with the band median and ignore them).
+- **CloudSEN12:** 1.2% of pixels have every band 0 (outside the scene); ignored.
+
+**Labels (D52):**
+- FTW: background, field, field boundary (3 classes; 2.8% of pixels are field boundary). Code 3 "unknown"
+  (presence-only countries) is ignored, as in FTW. Main class: field boundary.
+- Kuro Siwo: no water, permanent water, flood (the benchmark's classes, PI decision); code 3 "no data" ignored.
+  Main class: flood.
+- CloudSEN12: clear, thick cloud, thin cloud, cloud shadow.
+- PASTIS: background + 18 crop types (19 classes); 19 "void" ignored, and pixels with no data at the chosen date.
+
+PANGAEA configs (`configs/pangaea/dataset/<task>.yaml`, written by `scripts/geobench2_configs.py`) take band
+statistics in these units from every 10th training chip.

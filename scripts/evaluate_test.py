@@ -3,8 +3,9 @@
   linear heads    the heads saved by the validation runs (no retraining): bilinear, raw-band
                   concatenation, E0 (both files), NAF, Upsample Anything, our frozen run
   filters         step 1.4 heads + the setting chosen on validation (step 1.11 run records)
+  conv heads      rawcat_conv: the heads saved by the validation run if there are any (Part 2d, D52)
   retrained       heads that were never saved, trained again with the validation settings and
-                  seeds: rawcat_conv, ours_<run>_conv (step 2.12a), ours_<run>_ctrl (step 2.11a)
+                  seeds: rawcat_conv before Part 2d, ours_<run>_conv (step 2.12a), ours_<run>_ctrl (step 2.11a)
 
     python scripts/evaluate_test.py --task mados --methods bilinear ours_A --allow-test
     python scripts/evaluate_test.py --task hlsburnscars --methods bilinear ours_A --split val --dry-run
@@ -24,8 +25,8 @@ import torch
 from eoup.data.cache import WindowCache, subset_key
 from eoup.data.tasks import TASKS
 from eoup.encoders.terramind import RUN_SUFFIX
-from eoup.eval.head_runs import (filter_predictor, linear_predictor, load_linear_heads, primary_metric,
-                                 train_and_evaluate, write_runs)
+from eoup.eval.head_runs import (conv_predictor, filter_predictor, linear_predictor, load_conv_heads, load_linear_heads,
+                                 primary_metric, train_and_evaluate, write_runs)
 from eoup.eval.heads import HeadConfig
 from eoup.eval.part1 import FeatureSource, TrainSet, ValSet, evaluate, make_scorer, subset_rows
 from eoup.paths import RESULTS_ROOT
@@ -80,6 +81,11 @@ def main() -> None:
                     chip_ids, counts = evaluate(data, rows, filter_predictor(method, a, b, heads, data, subset, n_s),
                                                 n_s, scorer)
                 config = {"heads": "step 1.4 (saved)", "params": {"a": a, "b": b}, "selected_on": "val"}
+            elif method == "rawcat_conv" and (conv := load_conv_heads(args.task, subset, method)) is not None:
+                with torch.no_grad():
+                    chip_ids, counts = evaluate(data, rows, conv_predictor(method, conv, FeatureSource(data, method, subset)),
+                                                n_s, scorer)
+                config = {"heads": "saved from the validation run"}
             elif retrained(method):
                 ts = ts or TrainSet.load(args.task, subset)
                 _, chip_ids, counts = train_and_evaluate(method, ts, data, scorer, args.seeds,

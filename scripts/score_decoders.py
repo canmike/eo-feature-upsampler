@@ -22,7 +22,6 @@ from omegaconf import OmegaConf
 
 from eoup.data.cache import WindowCache
 from eoup.data.tasks import TASKS
-from eoup.data.windows import WINDOW
 from eoup.encoders.terramind import ENCODER_NAME
 from eoup.eval.head_runs import primary_metric, write_runs
 from eoup.eval.pangaea_runs import best_experiment, run_dir
@@ -50,7 +49,7 @@ def predictor(models: list[torch.nn.Module], data: ValSet, subset: str):
         if "S1" in subset:
             img["sar"] = torch.from_numpy(data.arrays["s1"][rows].astype(np.float32)).to(DEVICE)[:, :, None]
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            return torch.stack([m(img, output_shape=(WINDOW, WINDOW)).float() for m in models])
+            return torch.stack([m(img, output_shape=(spec.window, spec.window)).float() for m in models])
     return predict
 
 

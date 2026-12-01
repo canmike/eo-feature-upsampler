@@ -63,6 +63,8 @@ def overrides(task: str, encoder: str, decoder: str, subset: str, seed: int, epo
             bands["optical"] = list(spec.s2_bands)
         if "S1" in subset:
             bands["sar"] = [data_bands["sar"][i] for i in spec.s1_channels]
+        if spec.window != 224:  # PASTIS runs at its native 128 px (D53)
+            ov.append(f"encoder.input_size={spec.window}")
         ov += [f"encoder={encoder}", f"encoder.task={task}", f"encoder.subset={subset}",
                f"preprocessing={'seg' if seg else 'reg'}_wo_norm",
                "encoder.input_bands={" + ",".join(f"{k}:[{','.join(v)}]" for k, v in bands.items()) + "}"]

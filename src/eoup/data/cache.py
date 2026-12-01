@@ -1,15 +1,15 @@
-"""On-disk cache of 224x224 windows for Part 1 (decisions D3 and D20).
+"""On-disk cache of the D3 windows (224 px; PASTIS 128 px, D53) for Part 1 (decisions D3 and D20).
 
 One directory per task and split, holding a few large arrays (never one file per chip):
   windows.parquet        window_id, chip_index, chip_id, y0, x0, chip_h, chip_w, has_s2, has_s1
   labels.npy             (N, 224, 224) int16 (segmentation) / float32 (regression)
   s2.npy, s1.npy         (N, C, 224, 224) float16, physical units (reflectance x 1e4, dB)
   rgb.npy                (N, 3, 224, 224) uint8 guidance image (D18)
-  feats_<subset>.npy     (N, 192, 14, 14) float16 TerraMind-tiny last layer (S1, S2, S1S2)
+  feats_<subset>.npy     (N, D, g, g) float16 TerraMind last layer (S1, S2, S1S2); g = window / 16
   ctrl_index.npy         (N,) window whose RGB is the random-guidance control (other chip)
   pix_idx.npy            train only: (N, K) int32 flat indices of sampled valid pixels (-1 = none)
   up_<method>_<subset>.npy  train only: (N, K, 192) float16 upsampled features at pix_idx
-  ua_params_shard*.npy   Upsample Anything kernels (4, 14, 14) per window, one file per shard
+  ua_params_shard*.npy   Upsample Anything kernels (4, g, g) per window, one file per shard
 """
 
 from __future__ import annotations
@@ -20,7 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from eoup.encoders.terramind import RUN_SUFFIX
+from eoup.data.tasks import TASKS
+from eoup.encoders.terramind import PATCH, RUN_SUFFIX
 from eoup.paths import CACHE_ROOT
 
 PART1_CACHE = Path(os.environ.get("EOUP_PART1_CACHE", CACHE_ROOT / f"part1{RUN_SUFFIX}"))  # override for smoke tests
@@ -37,6 +38,8 @@ class WindowCache:
     def __init__(self, task: str, split: str, root: Path = PART1_CACHE):
         self.task, self.split = task, split
         self.dir = root / task / split
+        self.window = TASKS[task].window
+        self.grid = self.window // PATCH
 
     def path(self, name: str) -> Path:
         return self.dir / (name if "." in name else f"{name}.npy")
@@ -63,7 +66,7 @@ class WindowCache:
 
     def ua_params(self) -> np.ndarray:
         """Upsample Anything kernels of all windows, merged from the per-shard files."""
-        params = np.zeros((len(self.windows), 4, 14, 14), np.float32)
+        params = np.zeros((len(self.windows), 4, self.grid, self.grid), np.float32)
         for f in sorted(self.dir.glob("ua_params_shard*.npy")):
             part = np.load(f, allow_pickle=True).item()
             params[part["rows"]] = part["params"]

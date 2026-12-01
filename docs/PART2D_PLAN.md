@@ -45,7 +45,7 @@ These follow the existing protocol (frozen encoder, single date, 224-px windows,
 | Labels | **FTW:** 3 classes as given; IoU of the "field boundary" class reported as the main class. **PASTIS:** background + 18 crops (19 classes), void label ignored. **CloudSEN12:** 4 classes as given. **Kuro Siwo:** the benchmark's 3 classes (no water, permanent water, flood; PI, D52), "no data" ignored. | Benchmark label sets wherever they are well posed for a single image. |
 | Training windows | **One window per training chip** (seeded random choice among the D3 windows), so at most 4,000 per dataset. Same windows for every method. | Matters only for CloudSEN12 (512 px chips: 16,000 windows under D3). Linear heads do not need more, and SA-crop used 3,000. |
 | Val / test | Full GEO-Bench-2 splits; D3 sliding windows (256 px → 4 windows, 512 px → 9). | Every pixel scored; official splits. |
-| PASTIS 128 px chips | Padded to 224 with zeros, labels padded with "ignore" (existing D3 rule; PANGAEA pads the same way). The content covers 8 × 8 of the 14 × 14 patches. | No resizing (it would change the GSD). |
+| PASTIS 128 px chips | **Native 128-px windows** (8 × 8 TerraMind patches; position encodings interpolated); no padding, no resizing (D53). | Padding adds a black frame and a false edge at every chip border; resizing would change the GSD. |
 | Conv heads | The raw-bands + conv head is **saved after validation and reused on test**, not retrained. | D38 retrained conv heads only because they were never saved. Saving matches D38's rule ("the head saved by its validation run") and saves ≈ 5 GPU-h. |
 
 **Methods (as in Part 2c):**
@@ -186,4 +186,4 @@ report, as in D51.
 1. Scenario A, cap 45 GPU-h.
 2. UPerNet plain + ours, 1 seed.
 3. Kuro Siwo keeps the benchmark's 3 classes.
-4. The other protocol choices stand. PASTIS input size is still open: the PI asked whether the architecture can run on 128-px chips directly instead of zero-padding them to 224.
+4. The other protocol choices stand. PASTIS runs at its native 128 px, without padding (D53).

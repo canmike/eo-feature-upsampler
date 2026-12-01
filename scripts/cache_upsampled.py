@@ -96,7 +96,7 @@ def run_ours(task: str, method: str, batch: int) -> None:
             g = partner[r] if control else r
             f = torch.from_numpy(feats[r].astype(np.float32)).cuda()
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                up = model(ours_guidance(model.variant, spec, subset, arrays, g), f, (224, 224)).float()
+                up = model(ours_guidance(model.variant, spec, subset, arrays, g), f, (spec.window, spec.window)).float()
             out[r] = gather_pixels(up, torch.from_numpy(np.asarray(pix[r])).cuda()).cpu().numpy().astype(np.float16)
         out.flush()
         print(f"{task} {method} {subset}: {len(rows)} windows", flush=True)
@@ -107,9 +107,9 @@ def run_ua_fit(task: str, shard: int, num_shards: int, splits: list[str]) -> Non
     for split in splits:
         cache = WindowCache(task, split)
         rows = np.array_split(np.flatnonzero(cache.windows.has_s2.to_numpy()), num_shards)[shard]
-        rgb = cache.load("rgb")
-        params = np.stack([ua.fit(torch.from_numpy(np.asarray(rgb[r])).cuda()[None].float() / 255, (14, 14)).cpu().numpy()
-                           for r in rows]) if len(rows) else np.zeros((0, 4, 14, 14), np.float32)
+        rgb, g = cache.load("rgb"), (cache.grid, cache.grid)
+        params = np.stack([ua.fit(torch.from_numpy(np.asarray(rgb[r])).cuda()[None].float() / 255, g).cpu().numpy()
+                           for r in rows]) if len(rows) else np.zeros((0, 4, *g), np.float32)
         np.save(cache.path(f"ua_params_shard{shard:02d}of{num_shards:02d}"), {"rows": rows, "params": params})
         print(f"{task}/{split} UA shard {shard}/{num_shards}: {len(rows)} windows", flush=True)
 
