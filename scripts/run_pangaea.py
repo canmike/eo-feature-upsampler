@@ -26,7 +26,7 @@ from pathlib import Path
 
 import yaml
 
-from eoup.data.tasks import TASKS, pangaea_dataset_config
+from eoup.data.tasks import TASKS, pangaea_dataset_config, pangaea_dataset_name
 from eoup.eval.pangaea_runs import best_experiment, run_dir, run_name
 from eoup.eval.records import RunRecord
 from eoup.paths import DATA_ROOT, PANGAEA_ROOT, PROJECT_ROOT
@@ -41,7 +41,7 @@ def overrides(task: str, encoder: str, decoder: str, subset: str, seed: int, epo
     seg = spec.kind == "segmentation"
     ov = [
         f"task={'segmentation' if seg else 'regression'}",
-        f"dataset={task}",
+        f"dataset={pangaea_dataset_name(task)}",
         f"dataset.root_path={DATA_ROOT / task}",
         f"decoder={'seg' if seg else 'reg'}_{decoder}",
         f"criterion={'cross_entropy' if seg else 'mse'}",

@@ -1,4 +1,4 @@
-"""Part 2d (D52): PANGAEA dataset configs for the GEO-Bench-2 tasks, ``configs/pangaea/dataset/<task>.yaml``.
+"""Part 2d (D52): PANGAEA dataset configs for the GEO-Bench-2 tasks, ``configs/pangaea/dataset/gb2_<task>.yaml``.
 
 Band statistics (mean, std, 1st/99th percentile as min/max) are computed in the units our reader
 returns (S2 reflectance x 1e4, S1 dB) over every 10th training chip, valid pixels only; the class
@@ -13,7 +13,7 @@ import numpy as np
 import yaml
 
 from eoup.data.geobench2 import GeoBench2Split
-from eoup.data.tasks import TASKS
+from eoup.data.tasks import TASKS, pangaea_dataset_name
 from eoup.paths import PROJECT_ROOT
 
 CLASSES = {
@@ -68,7 +68,7 @@ def main() -> None:
                "distribution": s["distribution"], "bands": s["bands"], "data_mean": s["data_mean"],
                "data_std": s["data_std"], "data_min": s["data_min"], "data_max": s["data_max"]}
         assert len(CLASSES[task]) == spec.num_classes
-        path = PROJECT_ROOT / "configs" / "pangaea" / "dataset" / f"{task}.yaml"
+        path = PROJECT_ROOT / "configs" / "pangaea" / "dataset" / f"{pangaea_dataset_name(task)}.yaml"
         header = (f"# GEO-Bench-2 {spec.geobench2} for PANGAEA (Part 2d, D52), written by scripts/geobench2_configs.py.\n"
                   f"# Stats in our reader's units over every {STEP}th training chip (valid pixels); min/max = 1st/99th pct.\n")
         path.write_text(header + yaml.safe_dump(cfg, sort_keys=False))

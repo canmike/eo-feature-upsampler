@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_12_rawcat_conv_cloudsen12_S2_s2_base",
+  "step": "1.12",
+  "method": "rawcat_conv",
+  "encoder": "terramind_base",
+  "seed": 2,
+  "config": {
+    "head": "GroupedConvHeads",
+    "epochs": 80,
+    "train_windows": 4000,
+    "val_chips": 535,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T19:48:38",
+  "end": "2026-12-01T19:48:38",
+  "wall_seconds": 0.04717421531677246,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 34.014691328
+  }
+}

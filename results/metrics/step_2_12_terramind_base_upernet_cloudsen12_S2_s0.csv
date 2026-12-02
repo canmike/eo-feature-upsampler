@@ -1,0 +1,6 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_12_terramind_base_upernet_cloudsen12_S2_s0,2.12,upernet_frozen,terramind_base,cloudsen12,val,S2,0,mIoU,72.329
+step_2_12_terramind_base_upernet_cloudsen12_S2_s0,2.12,upernet_frozen,terramind_base,cloudsen12,val,S2,0,IoU_0,88.141
+step_2_12_terramind_base_upernet_cloudsen12_S2_s0,2.12,upernet_frozen,terramind_base,cloudsen12,val,S2,0,IoU_1,84.349
+step_2_12_terramind_base_upernet_cloudsen12_S2_s0,2.12,upernet_frozen,terramind_base,cloudsen12,val,S2,0,IoU_2,53.96
+step_2_12_terramind_base_upernet_cloudsen12_S2_s0,2.12,upernet_frozen,terramind_base,cloudsen12,val,S2,0,IoU_3,62.865

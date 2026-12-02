@@ -1,0 +1,30 @@
+{
+  "run_id": "step_1_4_bilinear_full_pastis_S2_s0_base",
+  "step": "1.4",
+  "method": "bilinear_full",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 1455,
+    "val_chips": 482,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T16:35:58",
+  "end": "2026-12-01T16:35:59",
+  "wall_seconds": 0.13211536407470703,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 11.769358336
+  }
+}

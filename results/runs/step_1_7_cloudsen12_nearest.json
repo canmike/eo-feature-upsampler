@@ -1,0 +1,29 @@
+{
+  "run_id": "step_1_7_cloudsen12_nearest",
+  "step": "1.7",
+  "method": "patch_label_nearest",
+  "encoder": "none",
+  "seed": null,
+  "config": {
+    "task": "cloudsen12",
+    "split": "val",
+    "patch": 16,
+    "mode": "nearest"
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T20:58:41",
+  "end": "2026-12-01T20:59:31",
+  "wall_seconds": 49.81350231170654,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 0.0
+  }
+}

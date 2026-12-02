@@ -1,0 +1,5 @@
+run_id,step,method,encoder,task,split,modality_subset,seed,metric,value
+step_2_12_terramind_base_upernet_ours_kurosiwo_S1_s0,2.12,upernet_ours_frozen,terramind_base,kurosiwo,val,S1,0,mIoU,58.196
+step_2_12_terramind_base_upernet_ours_kurosiwo_S1_s0,2.12,upernet_ours_frozen,terramind_base,kurosiwo,val,S1,0,IoU_0,98.517
+step_2_12_terramind_base_upernet_ours_kurosiwo_S1_s0,2.12,upernet_ours_frozen,terramind_base,kurosiwo,val,S1,0,IoU_1,44.244
+step_2_12_terramind_base_upernet_ours_kurosiwo_S1_s0,2.12,upernet_ours_frozen,terramind_base,kurosiwo,val,S1,0,IoU_2,31.828

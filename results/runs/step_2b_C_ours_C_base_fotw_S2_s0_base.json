@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2b_C_ours_C_base_fotw_S2_s0_base",
+  "step": "2b.C",
+  "method": "ours_C_base",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "head": "LinearHeads",
+    "epochs": 80,
+    "train_windows": 4000,
+    "val_chips": 1000,
+    "sampled_pixels": 2048
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T20:45:05",
+  "end": "2026-12-01T20:45:05",
+  "wall_seconds": 0.058116912841796875,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 14.778359808
+  }
+}

@@ -144,10 +144,17 @@ def _pangaea_dataset(spec: TaskSpec, split: Split):
     return cls(split=split, **cfg)
 
 
+def pangaea_dataset_name(task: str) -> str:
+    """Hydra name of a task's PANGAEA dataset config. GEO-Bench-2 configs are prefixed ``gb2_``: PANGAEA's
+    own config directory wins over ours on a name clash (its ``pastis.yaml`` reads the original PASTIS)."""
+    return f"gb2_{task}" if TASKS[task].geobench2 else task
+
+
 def pangaea_dataset_config(task: str) -> Path:
-    """PANGAEA dataset config of a task: ours (configs/pangaea/dataset, GEO-Bench) or PANGAEA's."""
-    ours = PROJECT_ROOT / "configs" / "pangaea" / "dataset" / f"{task}.yaml"
-    return ours if ours.exists() else PANGAEA_ROOT / "configs" / "dataset" / f"{task}.yaml"
+    """PANGAEA dataset config of a task: ours (configs/pangaea/dataset, GEO-Bench, GEO-Bench-2) or PANGAEA's."""
+    name = pangaea_dataset_name(task)
+    ours = PROJECT_ROOT / "configs" / "pangaea" / "dataset" / f"{name}.yaml"
+    return ours if ours.exists() else PANGAEA_ROOT / "configs" / "dataset" / f"{name}.yaml"
 
 
 def dataset_root(name: str) -> Path:
