@@ -86,9 +86,22 @@ def load_linear_heads(task: str, subset: str, method: str) -> LinearHeads | None
     return LinearHeads(state["weight"].to(DEVICE), state["bias"].to(DEVICE))
 
 
-def linear_predictor(method: str, heads: LinearHeads, src: FeatureSource) -> Predictor:
+def linear_predictor(method: str, heads: LinearHeads, src: FeatureSource, head_first: bool = False) -> Predictor:
+    """``head_first`` (Upsample Anything only): apply the heads to the patch features and upsample the
+    scores. Exact in arithmetic: UA's output is a normalized weighted average of patch vectors (weights
+    from the image and the fitted kernels, summing to 1), so UA(W f + b) = W UA(f) + b. It upsamples
+    S*K score channels instead of D = 768 features (Part 2d test, D56)."""
     if method == "rawcat_linear":
         return lambda rows: heads(torch.cat([src(rows), src.raw(rows)], 1))
+    if head_first:
+        assert method == "ua", method
+
+        def predict(rows):
+            scores = heads(src.lowres(rows))                           # (S, B, K, g, g)
+            s, b, k = scores.shape[:3]
+            up = src.ua_apply(rows, scores.transpose(0, 1).flatten(1, 2))   # (B, S*K, H, W)
+            return up.view(b, s, k, *up.shape[-2:]).transpose(0, 1)
+        return predict
     return lambda rows: heads(src(rows))
 
 

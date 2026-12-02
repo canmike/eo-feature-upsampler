@@ -61,6 +61,8 @@ def main() -> None:
     p.add_argument("--split", default="test", choices=["val", "test"])
     p.add_argument("--allow-test", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="print scores, write no records")
+    p.add_argument("--ua-head-first", action="store_true",
+                   help="Upsample Anything: upsample head scores instead of features (exact; D56)")
     args = p.parse_args()
     spec = TASKS[args.task]
     data = ValSet(args.task, args.split, allow_test=args.allow_test)
@@ -96,10 +98,11 @@ def main() -> None:
                 if heads is None:
                     print(f"skip {method} {subset}: no saved heads", flush=True)
                     continue
+                head_first = args.ua_head_first and method == "ua"
                 with torch.no_grad():
-                    chip_ids, counts = evaluate(data, rows, linear_predictor(method, heads, FeatureSource(data, method, subset)),
-                                                n_s, scorer)
-                config = {"heads": "saved from the validation run"}
+                    chip_ids, counts = evaluate(data, rows, linear_predictor(method, heads, FeatureSource(data, method, subset),
+                                                                             head_first), n_s, scorer)
+                config = {"heads": "saved from the validation run"} | ({"ua_head_first": True} if head_first else {})
             if args.dry_run:
                 value = sum(scorer.metrics(counts[i].sum(0))[name] for i in range(n_s)) / n_s
             else:

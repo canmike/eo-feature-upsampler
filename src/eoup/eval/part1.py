@@ -277,6 +277,16 @@ class FeatureSource:
         return torch.cat([self.ua.apply(torch.from_numpy(self.params[r]).to(DEVICE), rgb[k:k + 1].float() / 255,
                                         feats[k:k + 1]) for k, r in enumerate(rows)])
 
+    def lowres(self, rows: np.ndarray) -> torch.Tensor:
+        """The cached patch features of ``rows``, (B, D, g, g) float32."""
+        return torch.from_numpy(self.val.feats[self.subset][rows].astype(np.float32)).to(DEVICE)
+
+    def ua_apply(self, rows: np.ndarray, x: torch.Tensor) -> torch.Tensor:
+        """Upsample Anything with each window's fitted kernels applied to any (B, C, g, g) map."""
+        rgb = torch.from_numpy(self.val.arrays["rgb"][rows]).to(DEVICE)
+        return torch.cat([self.ua.apply(torch.from_numpy(self.params[r]).to(DEVICE), rgb[k:k + 1].float() / 255,
+                                        x[k:k + 1]) for k, r in enumerate(rows)])
+
     def raw(self, rows: np.ndarray) -> torch.Tensor:
         a = self.val.arrays
         s2 = torch.from_numpy(a["s2"][rows]).to(DEVICE) if "S2" in self.subset else None
