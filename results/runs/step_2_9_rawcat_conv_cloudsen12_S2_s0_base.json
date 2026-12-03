@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_rawcat_conv_cloudsen12_S2_s0_base",
+  "step": "2.9",
+  "method": "rawcat_conv",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "efb45e5b65068e1b38d7277521c134caa2176944",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-03T05:09:59",
+  "end": "2026-12-03T05:09:59",
+  "wall_seconds": 0.07506370544433594,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 9.4105088
+  }
+}

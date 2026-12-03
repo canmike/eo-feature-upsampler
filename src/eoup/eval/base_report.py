@@ -24,7 +24,7 @@ METHODS = {
     "rawcat_linear": ("Raw-band concat, linear head", "1.12"),
     "rawcat_conv": ("Raw-band concat, conv head", "1.12"),
     OURS: ("Ours (C_base), linear head", "2b.C"),
-    f"{OURS}_ctrl": ("Ours, another chip's guidance", None),
+    f"{OURS}_ctrl": ("Ours, another chip's guidance", "2b.C"),   # validation: Part 2d tasks only
     "upernet": ("UPerNet", "2.12"),
     "upernet_raw": ("UPerNet + raw bands", "2.12"),
     DECODER_OURS: ("UPerNet + ours", "2.12"),

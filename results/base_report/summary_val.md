@@ -249,6 +249,7 @@ Gains: paired bootstrap over chips, 1,000 resamples, 95% intervals; * = interval
 | Perfect patch labels, nearest | 23.30 | 33.71 | 48.06 | 15.38 | 58.49 | 62.45 | 0.41 | 0.81 | +6.91* [+6.18, +7.69] |
 | Guided filter | 22.26 | 29.63 | 41.65 | 15.19 | 47.26 | 55.08 | 0.00 | 0.00 | +5.87* [+5.32, +6.43] |
 | FeatUp (trained for TerraMind-base) | 18.26 | 26.74 | 33.85 | 12.50 | 47.10 | 54.98 | 0.03 | 0.05 | +1.87* [+1.60, +2.17] |
+| Ours, another chip's guidance | 17.56 | 24.49 | 27.18 | 12.97 | 46.25 | 54.35 | 0.01 | 0.03 | +1.17* [+0.84, +1.55] |
 | UPLiFT (trained for TerraMind-base) | 17.32 | 25.16 | 34.89 | 11.52 | 47.24 | 55.08 | 0.04 | 0.09 | +0.94* [+0.60, +1.28] |
 | Raw-band concat, linear head | 17.02 | 24.98 | 30.18 | 11.85 | 46.72 | 54.70 | 0.03 | 0.05 | +0.63* [+0.56, +0.72] |
 | Bilinear | 16.38 | 24.27 | 29.63 | 11.32 | 46.69 | 54.68 | 0.03 | 0.05 |  |
@@ -290,6 +291,7 @@ Gains: paired bootstrap over chips, 1,000 resamples, 95% intervals; * = interval
 | Perfect patch labels, nearest | 33.60 | 49.19 | 41.26 | 28.34 | 86.59 | 92.58 | +3.47* [+2.26, +4.68] |
 | Raw-band concat, linear head | 33.59 | 47.05 | 36.80 | 30.90 | 69.46 | 80.97 | +3.46* [+3.13, +3.82] |
 | Bilinear | 30.13 | 43.63 | 34.05 | 27.02 | 68.86 | 80.52 |  |
+| Ours, another chip's guidance | 30.06 | 41.72 | 24.69 | 38.42 | 65.94 | 78.34 | -0.07 [-0.52, +0.36] |
 | UPLiFT (trained for TerraMind-base) | 26.99 | 39.40 | 34.22 | 22.29 | 68.48 | 80.27 | -3.14* [-3.52, -2.79] |
 | No upsampling (nearest) | 23.05 | 33.94 | 25.96 | 20.73 | 66.44 | 78.69 | -7.08* [-7.60, -6.58] |
 
@@ -298,12 +300,15 @@ Gains: paired bootstrap over chips, 1,000 resamples, 95% intervals; * = interval
 | Method | boundary_F1_1px | boundary_F1_2px | boundary_precision_1px | boundary_recall_1px | mIoU | mF1 | boundary_F1_1px vs bilinear |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | JAFAR (trained for TerraMind-base) | 66.60 | 76.58 | 59.16 | 76.18 | 25.16 | 35.41 | +33.34* [+32.59, +34.13] |
+| UPerNet + ours | 65.63 | 77.91 | 66.34 | 64.93 | 32.62 | 44.73 | +32.36* [+31.66, +33.12] |
+| UPerNet | 64.79 | 77.57 | 66.04 | 63.60 | 32.63 | 44.81 | +31.53* [+30.81, +32.28] |
 | Upsample Anything | 62.31 | 72.06 | 58.99 | 66.03 | 21.27 | 30.66 | +29.05* [+28.17, +29.93] |
 | Raw-band concat, conv head | 61.02 | 72.94 | 67.94 | 55.38 | 32.48 | 45.03 | +27.76* [+26.98, +28.59] |
 | Ours (C_base), linear head | 60.77 | 71.15 | 63.77 | 58.05 | 26.01 | 37.23 | +27.51* [+26.96, +28.08] |
 | Joint bilateral upsampling | 58.39 | 68.59 | 63.28 | 54.20 | 25.23 | 36.55 | +25.13* [+24.47, +25.78] |
 | AnyUp (paper weights) | 54.98 | 65.77 | 62.17 | 49.29 | 24.86 | 35.92 | +21.72* [+21.25, +22.18] |
 | AnyUp (multi-backbone weights) | 54.26 | 65.03 | 62.12 | 48.17 | 24.50 | 35.41 | +21.00* [+20.51, +21.45] |
+| Ours, another chip's guidance | 42.64 | 56.11 | 47.06 | 38.99 | 18.98 | 28.69 | +9.38* [+8.92, +9.87] |
 | Raw-band concat, linear head | 42.28 | 56.34 | 57.32 | 33.50 | 23.36 | 34.03 | +9.02* [+8.54, +9.52] |
 | Perfect patch labels, bilinear | 41.10 | 56.68 | 70.23 | 29.05 | 59.74 | 74.57 | +7.84* [+7.22, +8.52] |
 | Guided filter | 40.90 | 51.61 | 63.60 | 30.14 | 24.43 | 35.32 | +7.64* [+7.16, +8.13] |

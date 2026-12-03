@@ -38,7 +38,13 @@ def retrained(method: str) -> bool:
     return method == "rawcat_conv" or (method.startswith("ours_") and method.endswith(("_conv", "_ctrl")))
 
 
-def step_of(task: str, method: str) -> str:
+def step_of(task: str, method: str, split: str = "test") -> str:
+    """Plan step of a record. On validation only the guidance control is written here; it takes the
+    step of our validation runs (2b.C), so it does not overwrite its test record (2.11)."""
+    if split == "val":
+        if not method.endswith("_ctrl"):
+            raise ValueError(f"{method}: validation records come from train_heads.py (use --dry-run here)")
+        return "2b.C"
     if method.endswith("_ctrl"):
         return "2.11"
     if method.startswith("ours_") and method.endswith("_conv"):
@@ -106,7 +112,7 @@ def main() -> None:
             if args.dry_run:
                 value = sum(scorer.metrics(counts[i].sum(0))[name] for i in range(n_s)) / n_s
             else:
-                value = write_runs(args.task, subset, method, step_of(args.task, method), args.seeds, chip_ids, counts,
+                value = write_runs(args.task, subset, method, step_of(args.task, method, args.split), args.seeds, chip_ids, counts,
                                    scorer, config | {"split": args.split}, split=args.split)
             print(f"{args.split} {args.task} {subset:6s} {method:17s} {name}={value:.3f}  ({time.time() - t0:.0f}s)",
                   flush=True)

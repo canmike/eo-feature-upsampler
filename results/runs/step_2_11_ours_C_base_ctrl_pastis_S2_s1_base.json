@@ -7,22 +7,22 @@
   "config": {
     "heads": "retrained (validation settings and seeds)",
     "epochs": 80,
-    "split": "val"
+    "split": "test"
   },
   "git": {
-    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
-    "dirty": false
+    "commit": "efb45e5b65068e1b38d7277521c134caa2176944",
+    "dirty": true
   },
   "checksums": {},
-  "start": "2026-12-01T16:59:40",
-  "end": "2026-12-01T16:59:40",
-  "wall_seconds": 0.13475894927978516,
-  "host": "jrc0927",
+  "start": "2026-12-03T04:58:30",
+  "end": "2026-12-03T04:58:30",
+  "wall_seconds": 0.09391570091247559,
+  "host": "jrc0920",
   "python": "3.12.16",
   "torch": "2.7.0+cu128",
   "gpu": {
     "name": "NVIDIA H100",
     "count": 1,
-    "peak_memory_gb": 5.12853248
+    "peak_memory_gb": 5.133721088
   }
 }

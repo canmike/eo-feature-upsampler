@@ -1,0 +1,27 @@
+{
+  "run_id": "step_2_9_rawcat_conv_kurosiwo_S1_s2_base",
+  "step": "2.9",
+  "method": "rawcat_conv",
+  "encoder": "terramind_base",
+  "seed": 2,
+  "config": {
+    "heads": "saved from the validation run",
+    "split": "test"
+  },
+  "git": {
+    "commit": "efb45e5b65068e1b38d7277521c134caa2176944",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-03T04:11:33",
+  "end": "2026-12-03T04:11:33",
+  "wall_seconds": 0.06276154518127441,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 1.613996544
+  }
+}

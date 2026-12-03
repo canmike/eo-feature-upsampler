@@ -208,3 +208,6 @@ corrupt results.
   computes only the new encoder's features (seconds per split; D49).
 - **UPLiFT at 768-d (TerraMind-base) needs ~5 GB per 224 window at inference;** the 32-tile sanity check ran out of
   memory (J17). Trained literature methods run in chunks of 4 windows (`FeatureSource`), `cache_upsampled --batch 4`.
+- **Run ids carry no split.** A method written on validation and on test under the same step overwrites its own
+  validation record (the guidance control, D57). Validation records come from `train_heads.py` steps; the test script
+  writes validation only for the control, under step 2b.C.

@@ -30,7 +30,11 @@ BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 GREY, TEXT, TEXT2, GRID = "#9a9a9a", "#191919", "#666666", "#e6e6e6"
 BF1_PANELS = [("sen1floods11", "S2", "Sen1Floods11, S2"), ("sen1floods11", "S1+S2", "Sen1Floods11, S1+S2"),
               ("hlsburnscars", "S2", "HLS Burn Scars"), ("cashew", "S2", "GEO-Bench cashew"),
-              ("sacrop", "S2", "GEO-Bench SA-crop")]
+              ("sacrop", "S2", "GEO-Bench SA-crop"),
+              # Part 2d (D52): GEO-Bench-2
+              ("fotw", "S2", "Fields of The World"), ("kurosiwo", "S1", "Kuro Siwo, S1"),
+              ("cloudsen12", "S2", "CloudSEN12"), ("pastis", "S2", "PASTIS (128 px)")]
+COLS = 5
 HIGHLIGHT = {OURS: BLUE, DECODER_OURS: BLUE}
 
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2,
@@ -38,8 +42,17 @@ plt.rcParams.update({"font.size": 8, "axes.edgecolor": TEXT2, "axes.labelcolor":
                      "savefig.dpi": 150, "savefig.bbox": "tight"})
 
 
+def panel_grid(height: float, **kw) -> tuple[plt.Figure, list[plt.Axes]]:
+    """Rows of ``COLS`` panels, one per task in ``BF1_PANELS``; unused cells hidden."""
+    rows = -(-len(BF1_PANELS) // COLS)
+    fig, axes = plt.subplots(rows, COLS, figsize=(3.0 * COLS, height * rows), squeeze=False, **kw)
+    for ax in axes.flat[len(BF1_PANELS):]:
+        ax.set_visible(False)
+    return fig, list(axes.flat[:len(BF1_PANELS)])
+
+
 def bf1_figure(scores: pd.DataFrame, split: str) -> None:
-    fig, axes = plt.subplots(1, len(BF1_PANELS), figsize=(3.0 * len(BF1_PANELS), 4.2), sharex=True)
+    fig, axes = panel_grid(4.2, sharex=True)
     for ax, (task, subset, title) in zip(axes, BF1_PANELS):
         s = scores[(scores.task == task) & (scores.subset == subset) & (scores.metric == "boundary_F1_1px")]
         oracle = s[s.method == "oracle_nearest"].value
@@ -60,21 +73,22 @@ def bf1_figure(scores: pd.DataFrame, split: str) -> None:
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
         ax.set_xlabel("Boundary F1, 1 px")
+        ax.xaxis.set_tick_params(labelbottom=True)
     fig.suptitle(f"Boundary F1 of each method, TerraMind-base ({split}; linear heads unless named)", fontsize=10,
                  color=TEXT, x=0.01, ha="left")
     handles = [Line2D([], [], color=BLUE, marker="o", lw=2, label="Ours"),
                Line2D([], [], color=GREY, marker="o", lw=2, label="Other methods"),
                Line2D([], [], color=TEXT, ls="--", lw=1, label="Best prediction without upsampling (perfect patch labels)")]
     fig.legend(handles=handles, loc="upper right", ncol=3, frameon=False, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.05 / len(axes) * COLS))
     fig.savefig(OUT / f"fig_bf1_{split}.png")
     plt.close(fig)
 
 
 def bf1_vs_miou_figure(gains: pd.DataFrame, split: str) -> None:
     g = gains[gains.vs == "bilinear"]
-    fig, axes = plt.subplots(1, len(BF1_PANELS), figsize=(3.0 * len(BF1_PANELS), 3.0))
-    for ax, (task, subset, title) in zip(axes, BF1_PANELS):
+    fig, axes = panel_grid(3.0)
+    for i, (ax, (task, subset, title)) in enumerate(zip(axes, BF1_PANELS)):
         s = g[(g.task == task) & (g.subset == subset)].pivot_table(index="method", columns="metric", values="gain")
         s = s.drop(index=[m for m in s.index if m.startswith(("oracle", "upernet"))], errors="ignore")  # linear heads only
         if s.empty or "boundary_F1_1px" not in s:
@@ -91,7 +105,8 @@ def bf1_vs_miou_figure(gains: pd.DataFrame, split: str) -> None:
         ax.set_axisbelow(True)
         ax.set_title(title, fontsize=9, color=TEXT, loc="left")
         ax.set_xlabel("mIoU gain over bilinear")
-    axes[0].set_ylabel("Boundary F1 gain over bilinear")
+        if i % COLS == 0:
+            ax.set_ylabel("Boundary F1 gain over bilinear")
     fig.tight_layout()
     fig.savefig(OUT / f"fig_bf1_vs_miou_{split}.png")
     plt.close(fig)

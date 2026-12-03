@@ -1,0 +1,29 @@
+{
+  "run_id": "step_2b_C_ours_C_base_ctrl_fotw_S2_s1_base",
+  "step": "2b.C",
+  "method": "ours_C_base_ctrl",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "heads": "retrained (validation settings and seeds)",
+    "epochs": 80,
+    "split": "val"
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-01T20:47:45",
+  "end": "2026-12-01T20:47:45",
+  "wall_seconds": 0.05305361747741699,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 14.778359808
+  },
+  "renamed_from": "step_2_11 id (overwritten by the test record; restored from git 36d3e3b, 2026-12-03)"
+}

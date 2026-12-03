@@ -1,0 +1,32 @@
+{
+  "run_id": "step_2_9_guided_filter_cloudsen12_S2_s2_base",
+  "step": "2.9",
+  "method": "guided_filter",
+  "encoder": "terramind_base",
+  "seed": 2,
+  "config": {
+    "heads": "step 1.4 (saved)",
+    "params": {
+      "a": 16,
+      "b": 0.0001
+    },
+    "selected_on": "val",
+    "split": "test"
+  },
+  "git": {
+    "commit": "efb45e5b65068e1b38d7277521c134caa2176944",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-03T05:12:52",
+  "end": "2026-12-03T05:12:52",
+  "wall_seconds": 0.05974984169006348,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 9.4105088
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "step_2b_C_ours_C_base_ctrl_pastis_S2_s1_base",
+  "step": "2b.C",
+  "method": "ours_C_base_ctrl",
+  "encoder": "terramind_base",
+  "seed": 1,
+  "config": {
+    "heads": "retrained (validation settings and seeds)",
+    "epochs": 80,
+    "split": "val"
+  },
+  "git": {
+    "commit": "c2af34377ffd4d4027c25bba13d6a673e0910c43",
+    "dirty": false
+  },
+  "checksums": {},
+  "start": "2026-12-01T16:59:40",
+  "end": "2026-12-01T16:59:40",
+  "wall_seconds": 0.13475894927978516,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 5.12853248
+  },
+  "renamed_from": "step_2_11 id (overwritten by the test record; restored from git 36d3e3b, 2026-12-03)"
+}

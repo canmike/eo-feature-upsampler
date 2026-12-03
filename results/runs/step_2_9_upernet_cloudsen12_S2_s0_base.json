@@ -1,0 +1,30 @@
+{
+  "run_id": "step_2_9_upernet_cloudsen12_S2_s0_base",
+  "step": "2.9",
+  "method": "upernet",
+  "encoder": "terramind_base",
+  "seed": 0,
+  "config": {
+    "experiments": [
+      "/p/project1/hai_1367/hucko2/eo-feature-upsampler/checkpoints/pangaea/step_2_12_terramind_base_upernet_cloudsen12_S2_s0/20261201_162815_285c24_terramind_base_seg_upernet_cloudsen12"
+    ],
+    "split": "test",
+    "scorer": "eoup windows (D49)"
+  },
+  "git": {
+    "commit": "efb45e5b65068e1b38d7277521c134caa2176944",
+    "dirty": true
+  },
+  "checksums": {},
+  "start": "2026-12-03T05:27:58",
+  "end": "2026-12-03T05:27:59",
+  "wall_seconds": 0.12422728538513184,
+  "host": "jrc0927",
+  "python": "3.12.16",
+  "torch": "2.7.0+cu128",
+  "gpu": {
+    "name": "NVIDIA H100",
+    "count": 1,
+    "peak_memory_gb": 1.314339328
+  }
+}
