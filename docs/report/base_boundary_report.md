@@ -2,6 +2,8 @@
 
 *Project: eo-feature-upsampler · 2026-12-01 · Plan: [PART2C_PLAN.md](../PART2C_PLAN.md) (D48–D50) · Validation gate: [G2c_val.md](../gates/G2c_val.md) · Tables and figures: `results/base_report/` (`scripts/base_report_summary.py`, `scripts/base_report_figures.py`)*
 
+*Update 2026-12-03: four GEO-Bench-2 datasets (Fields of The World, Kuro Siwo, CloudSEN12, PASTIS) were added as a pre-registered test (Part 2d). Results: [G2d_test.md](../gates/G2d_test.md) and the [technical report](technical_report.md), §8. This report keeps the Part 2c scope.*
+
 All numbers are **test** scores unless marked otherwise. Every method was set up on validation and scored on test once. Intervals are 95% paired-bootstrap intervals over chips; "\*" means the interval excludes 0 and "n.s." means not significant.
 
 ## Summary
