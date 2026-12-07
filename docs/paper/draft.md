@@ -1,6 +1,6 @@
 # Sharper boundaries from frozen Earth-observation foundation models with a modality-aware feature upsampler
 
-*Draft, 2026-12-03: TerraMind-base, boundary-F1 framing (D51), now with four GEO-Bench-2 datasets scored as a pre-registered test (Part 2d, D52–D57). Numbers come from `results/base_report/` (`scripts/base_report_summary.py`). The full records are [docs/report/base_boundary_report.md](../report/base_boundary_report.md) (Part 2c), [docs/gates/G2d_test.md](../gates/G2d_test.md) (Part 2d) and the [technical report](../report/technical_report.md); decisions are in `docs/decisions.md` (D1–D57). Earlier drafts are in git history (TerraMind-tiny: 9db25e5).*
+*Draft, 2026-12-03: TerraMind-base, boundary-F1 framing (D51), now with four GEO-Bench-2 datasets scored as a fixed in advance test (Part 2d, D52–D57). Numbers come from `results/base_report/` (`scripts/base_report_summary.py`). The full records are [docs/report/base_boundary_report.md](../report/base_boundary_report.md) (Part 2c), [docs/gates/G2d_test.md](../gates/G2d_test.md) (Part 2d) and the [technical report](../report/technical_report.md); decisions are in `docs/decisions.md` (D1–D57). Earlier drafts are in git history (TerraMind-tiny: 9db25e5).*
 
 ## Abstract
 
@@ -15,7 +15,7 @@ We lead with **boundary F1 (BF1)** and report mIoU, the pixel F-score and the re
 
 **Results** (test; linear heads; 3 seeds; 95% paired-bootstrap intervals):
 - **BF1 rises over bilinear upsampling on every dataset**, by +4 to +37 points. On six of the eight datasets scored with BF1, ours exceeds a perfect patch-level prediction, which no upsampling-free model can beat. On flood mapping it reaches 66.3 BF1, where a perfect patch-level prediction reaches 22.5.
-- **A pre-registered test confirms this.** On the four GEO-Bench-2 datasets, the gains over bilinear are +10.4 to +26.8, all significant.
+- **A fixed in advance test confirms this.** On the four GEO-Bench-2 datasets, the gains over bilinear are +10.4 to +26.8, all significant.
 - **But ours is the best feature upsampler only on Sen1Floods11 flood mapping.** It ties the best alternative on two settings and trails on six, by 0.5 to 8.1 BF1:
   - JAFAR, retrained for the same encoder, leads on field boundaries, crop parcels and cashew plantations (3 to 6 BF1);
   - joint bilateral upsampling leads on radar flood mapping (8 BF1);
@@ -39,7 +39,7 @@ We lead with **boundary F1 (BF1)** and report mIoU, the pixel F-score and the re
 We ask three questions:
 1. **Floor and ceiling.** How sharp can boundaries be without upsampling, and how much does a learned upsampler add?
 2. **Learned and modality-aware.** Does an upsampler trained for the EO encoder, guided by all Sentinel-2 bands and Sentinel-1, beat other options for boundary quality? We compare literature upsamplers retrained for the same encoder, released ones, classical filters and raw-band concatenation.
-3. **Trustworthiness.** Does the gain come from the image? Does it hold on datasets added after the method was fixed, with pre-registered comparisons? What does it cost in classification, and in regression? How does it compare with a full decoder?
+3. **Trustworthiness.** Does the gain come from the image? Does it hold on datasets added after the method was fixed, with fixed in advance comparisons? What does it cost in classification, and in regression? How does it compare with a full decoder?
 
 **Contributions.**
 1. **An evaluation protocol for feature upsampling on frozen EO encoders**, led by BF1:
@@ -49,7 +49,7 @@ We ask three questions:
    - paired bootstrap intervals over chips;
    - a regression task.
 2. **A modality-aware AnyUp variant for TerraMind-base**, trained without labels with a crop-magnification objective that matches what the encoder's features support.
-3. **A test evaluation** on nine segmentation datasets and one regression dataset. Ours is compared against 13 alternatives and a UPerNet reference, including a pre-registered test on four GEO-Bench-2 datasets. The results show where the upsampler helps and where simpler or other learned methods do as well or better.
+3. **A test evaluation** on nine segmentation datasets and one regression dataset. Ours is compared against 13 alternatives and a UPerNet reference, including a fixed in advance test on four GEO-Bench-2 datasets. The results show where the upsampler helps and where simpler or other learned methods do as well or better.
 
 ## 2. Related work (to be expanded)
 
@@ -75,7 +75,7 @@ We ask three questions:
 | MADOS (marine pollution) | 15 classes | S2 | 642 / 728 |
 | GEO-Bench m-cashew-plant | 5 classes | S2 | 400 / 50 |
 | GEO-Bench m-SA-crop-type | 9 classes | S2 | 1,000 / 1,000 |
-| *GEO-Bench-2, pre-registered (§6.4):* | | | |
+| *GEO-Bench-2, fixed in advance (§6.4):* | | | |
 | Fields of The World (FTW) | background, field, field boundary | S2 (RGB + NIR) | 1,000 / 2,000 |
 | Kuro Siwo (flood mapping, radar) | no water, permanent water, flood | S1 | 1,000 / 2,000 |
 | CloudSEN12 | clear, thick cloud, thin cloud, cloud shadow | S2 (12 bands) | 535 / 975 |
@@ -107,7 +107,7 @@ We ask three questions:
 All metrics are pooled over the chips of a split.
 
 **Framing, stated up front.**
-- **BF1 was a co-metric from the start.** It has been reported in every table since before any training (pre-registered).
+- **BF1 was a co-metric from the start.** It has been reported in every table since before any training (fixed in advance).
 - **Selection used other metrics.** Our first success criteria and the model selection used mIoU and RMSE, so on the first six datasets, leading with BF1 is a framing chosen after the test. Because BF1 played no part in selection, those BF1 results carry no selection bias.
 - **The four GEO-Bench-2 datasets are a confirmatory test.** They were added afterwards, with the frozen model. Before any number was seen, we fixed BF1 as the primary metric, the comparisons (ours vs bilinear, vs no upsampling, vs the best fixed method chosen on validation, vs JAFAR) and our expectations.
 
@@ -267,7 +267,9 @@ mIoU falls below bilinear on every dataset except crop types (37.0 vs 36.9; e.g.
 - **Where the gain lies:** in the lowest biomass quintiles (S2: q1 36.9 → 25.5, q2 45.6 → 36.7). Ours is slightly worse than bilinear in the fourth quintile (35.1 vs 33.7).
 - **Raw bands with a conv head:** 42.1 RMSE (S2), well ahead of every linear-head method.
 
-### 6.4 Pre-registered test on four GEO-Bench-2 datasets
+### 6.4 Confirmatory test on four GEO-Bench-2 datasets
+
+Sections 6.1–6.3 use the datasets on which we first developed the method and chose boundary F1 as the lead metric. This section is a cleaner check: the four datasets were added later, and before running them we wrote down the metric, the four comparisons and our predictions (a "pre-registration"). This prevents choosing favourable comparisons after seeing the results. The method, protocol and metrics are the same as in 6.1.
 
 The four datasets were chosen for being widely used:
 - Fields of The World, the most direct boundary task;
@@ -277,7 +279,7 @@ The four datasets were chosen for being widely used:
 
 The frozen model was applied unchanged. Comparisons and expectations were written down before any number was seen. Validation came first; test was then scored once.
 
-**Pre-registered comparisons, BF1 (1 px), test:**
+**Comparisons fixed in advance, BF1 (1 px), test:**
 
 | Task | vs bilinear | vs no upsampling | vs best fixed method (chosen on validation) | vs JAFAR |
 | --- | --- | --- | --- | --- |
@@ -286,7 +288,7 @@ The frozen model was applied unchanged. Comparisons and expectations were writte
 | CloudSEN12 | +10.4\* | +17.3\* | −0.5\* (AnyUp) | +1.1\* [0.6, 1.6] |
 | PASTIS | +26.8\* | +31.1\* | −0.7 n.s. (Upsample Anything) | −6.0\* |
 
-**Against the stated expectations:**
+**Against our predictions (written before the run):**
 - **Large gains over bilinear on FTW and Kuro Siwo:** met.
 - **Smaller gains with false edges on PASTIS, as on SA-crop:** wrong. PASTIS gave the largest gain, with the highest precision.
 - **A tie with joint bilateral upsampling on Kuro Siwo, as on Sen1Floods11 S1:** wrong. Ours is 8.1 BF1 behind.
@@ -343,7 +345,7 @@ We trained TerraMind-base + UPerNet as a reference, alone and with our 224×224 
 
 **Limitations:**
 - one encoder (TerraMind-base; a TerraMind-tiny pilot showed the same pattern);
-- BF1 was not the selection criterion; only the GEO-Bench-2 comparisons were pre-registered;
+- BF1 was not the selection criterion; only the GEO-Bench-2 comparisons were fixed in advance;
 - MADOS has no BF1; on FTW, no linear head predicts the field-boundary class;
 - the cashew test split has only 50 chips;
 - the GEO-Bench-2 datasets use one image per chip, chosen by a label-free rule, rather than their time series;
